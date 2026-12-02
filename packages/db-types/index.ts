@@ -1213,6 +1213,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      trial_fingerprints: {
+        Row: {
+          created_at: string;
+          fingerprint: string;
+          first_user_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          fingerprint: string;
+          first_user_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          fingerprint?: string;
+          first_user_id?: string | null;
+        };
+        Relationships: [];
+      };
       user_achievements: {
         Row: {
           achievement_id: string;
