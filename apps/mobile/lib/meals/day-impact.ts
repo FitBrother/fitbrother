@@ -1,9 +1,9 @@
 export type DayImpact = { percentOfGoal: number; remainingKcal: number };
 
 /**
- * Quanto uma refeição pesa na meta do dia. `dayKcal` é o total do dia JÁ com
- * a refeição (o resumo diário é trigger-based e inclui refeições em revisão).
- * Sem meta não há o que comparar.
+ * Quanto uma refeição em revisão pesa na meta do dia. `dayKcal` é o total do
+ * resumo diário, que NÃO conta refeições em revisão (FEATURES §3.3) — então o
+ * restante é o do dia depois de confirmar esta. Sem meta não há o que comparar.
  */
 export function dayImpact(
   mealKcal: number,
@@ -13,6 +13,6 @@ export function dayImpact(
   if (!goalKcal || goalKcal <= 0) return null;
   return {
     percentOfGoal: Math.round((mealKcal / goalKcal) * 100),
-    remainingKcal: Math.round(goalKcal - dayKcal),
+    remainingKcal: Math.round(goalKcal - dayKcal - mealKcal),
   };
 }
