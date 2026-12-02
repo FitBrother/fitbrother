@@ -13,6 +13,12 @@ export type WebhookDeps = {
   ): Promise<{ plan: "free" | "pro"; provider_subscription_id: string | null } | null>;
   applySubscription(userId: string, customerId: string, update: SubscriptionUpdate): Promise<void>;
   markProcessed(id: string): Promise<void>;
+  /** "owned" = o cartão já começou um trial deste mesmo usuário (evento repetido). */
+  claimTrialFingerprint(
+    fingerprint: string,
+    userId: string,
+  ): Promise<"claimed" | "owned" | "taken">;
+  endTrialNow(subscriptionId: string): Promise<void>;
 };
 
 export type WebhookResult = "processed" | "duplicate" | "ignored";
@@ -43,7 +49,8 @@ export function defaultWebhookDeps(): WebhookDeps {
       if (readError) throw new Error(readError.message);
       return data?.processed_at ? "done" : "retry";
     },
-    retrieveSubscription: (id) => stripeClient().subscriptions.retrieve(id),
+    retrieveSubscription: (id) =>
+      stripeClient().subscriptions.retrieve(id, { expand: ["default_payment_method"] }),
     async userIdForCustomer(customerId) {
       const { data, error } = await supabaseService()
         .from("subscriptions")
@@ -76,6 +83,25 @@ export function defaultWebhookDeps(): WebhookDeps {
         .insert({ user_id: userId, stripe_customer_id: customerId, ...update });
       if (insertError) throw new Error(insertError.message);
     },
+    async claimTrialFingerprint(fingerprint, userId) {
+      const admin = supabaseService();
+      const { error } = await admin
+        .from("trial_fingerprints")
+        .insert({ fingerprint, first_user_id: userId });
+      if (!error) return "claimed";
+      if (error.code !== "23505") throw new Error(error.message);
+      const { data, error: readError } = await admin
+        .from("trial_fingerprints")
+        .select("first_user_id")
+        .eq("fingerprint", fingerprint)
+        .maybeSingle();
+      if (readError) throw new Error(readError.message);
+      // NULL = a conta dona foi excluída; recriar a conta não ganha outro trial.
+      return data?.first_user_id === userId ? "owned" : "taken";
+    },
+    async endTrialNow(subscriptionId) {
+      await stripeClient().subscriptions.update(subscriptionId, { trial_end: "now" });
+    },
     async markProcessed(id) {
       const { error } = await supabaseService()
         .from("stripe_events")
@@ -99,6 +125,37 @@ function canceledUpdate(subscriptionId: string): SubscriptionUpdate {
     provider: "stripe",
     provider_subscription_id: subscriptionId,
   };
+}
+
+function cardFingerprint(sub: Stripe.Subscription): string | null {
+  const pm = sub.default_payment_method as unknown as
+    | { card?: { fingerprint?: string | null } | null }
+    | string
+    | null;
+  if (!pm || typeof pm === "string") return null;
+  return pm.card?.fingerprint ?? null;
+}
+
+/**
+ * Um trial por cartão: o mesmo cartão em outra conta (ou numa conta recriada)
+ * perde o trial na hora e é cobrado. O `customer.subscription.updated` que o
+ * Stripe dispara em seguida leva o status para `active`.
+ */
+async function enforceOneTrialPerCard(
+  sub: Stripe.Subscription,
+  userId: string,
+  deps: WebhookDeps,
+): Promise<void> {
+  if (sub.status !== "trialing") return;
+  const fingerprint = cardFingerprint(sub);
+  if (!fingerprint) return;
+  if ((await deps.claimTrialFingerprint(fingerprint, userId)) !== "taken") return;
+  await deps.endTrialNow(sub.id);
+  console.warn("stripe_trial_reused", { subscription_id: sub.id });
+  Sentry.captureMessage("stripe_trial_reused", {
+    level: "info",
+    extra: { subscription_id: sub.id },
+  });
 }
 
 function invoiceSubscriptionId(invoice: Record<string, unknown>): string | null {
@@ -128,6 +185,7 @@ async function syncSubscription(
     hintedUserId ??
     (customer ? await deps.userIdForCustomer(customer) : null);
   if (!userId || !customer) return false;
+  if (sub) await enforceOneTrialPerCard(sub, userId, deps);
   const update = sub ? mapStripeSubscription(sub) : canceledUpdate(subscriptionId);
   if (update.plan === "free") {
     const current = await deps.getCurrentSubscription(userId);
