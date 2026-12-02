@@ -33,6 +33,11 @@ type MealItem = MealResponse["items"][number];
 type Props = {
   item: MealItem;
   onDelete: () => void;
+  /**
+   * Refeição em revisão: a quantidade vira o destaque (é o que a IA mais erra)
+   * e o chute de densidade aparece, pra pessoa saber o que conferir.
+   */
+  review?: boolean;
 };
 
 const ACTION_WIDTH = 88;
@@ -41,7 +46,7 @@ const SPRING = { damping: 26, stiffness: 320, mass: 0.5 };
 
 const NUM: { fontVariant: ["tabular-nums"] } = { fontVariant: ["tabular-nums"] };
 
-export function MealItemRowSwipeable({ item, onDelete }: Props) {
+export function MealItemRowSwipeable({ item, onDelete, review = false }: Props) {
   const translateX = useSharedValue(0);
   const startX = useSharedValue(0);
 
@@ -121,10 +126,22 @@ export function MealItemRowSwipeable({ item, onDelete }: Props) {
                   QUAL item puxou os macros do dia pra um lado. */}
               <View className="mt-1 flex-row items-center justify-between gap-2">
                 <Text style={NUM} className="text-sm font-sans text-neutral-500">
-                  {item.quantity} {item.unit} · {Math.round(item.kcal)} kcal
+                  {review ? (
+                    <Text className="font-sans-semibold text-neutral-800">
+                      {item.quantity} {item.unit}
+                    </Text>
+                  ) : (
+                    `${item.quantity} ${item.unit}`
+                  )}
+                  {` · ${Math.round(item.kcal)} kcal`}
                 </Text>
                 <MacroLegendInline protein={item.protein_g} carbs={item.carbs_g} fat={item.fat_g} />
               </View>
+              {review && item.density_assumed ? (
+                <Text className="mt-1 text-xs font-sans-medium text-warning-600">
+                  Quantidade estimada pela IA — confira
+                </Text>
+              ) : null}
             </View>
             <MacroSplitBorder protein={item.protein_g} carbs={item.carbs_g} fat={item.fat_g} />
           </Animated.View>

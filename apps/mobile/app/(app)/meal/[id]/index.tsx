@@ -18,6 +18,9 @@ import { shadows } from "@/lib/shadows";
 import { MealItemRowSwipeable } from "@/components/domain/MealItemRowSwipeable";
 import { MacroLegendInline, MacroSplitBorder } from "@/components/domain/MacroSplitBar";
 import { MealDetailSkeleton } from "@/components/domain/MealDetailSkeleton";
+import { MealReviewSummary } from "@/components/domain/MealReviewSummary";
+import { useDailySummary } from "@/lib/hooks/useDailySummary";
+import { dayImpact } from "@/lib/meals/day-impact";
 
 function toPatchItem(it: MealResponse["items"][number]) {
   return {
@@ -51,6 +54,8 @@ export default function MealDetailScreen() {
   // chamado depois que `meal` já existe).
   const day = query.data ? nutritionalDay(new Date(query.data.consumed_at), profile) : "";
   const update = useUpdateMeal(id ?? "", day);
+  // Só serve à revisão; com `day` vazio a query nem dispara.
+  const summary = useDailySummary(query.data?.review_required ? day : "");
 
   if (query.isLoading || !id) {
     return <MealDetailSkeleton />;
@@ -64,6 +69,15 @@ export default function MealDetailScreen() {
   }
 
   const meal = query.data;
+  const impact = summary.data
+    ? dayImpact(meal.total_kcal, summary.data.kcal, summary.data.goal_kcal)
+    : null;
+  const openEdit = () =>
+    router.push({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      pathname: "/(app)/meal/[id]/edit" as any,
+      params: { id: meal.id },
+    });
 
   const handleConfirm = () => {
     confirm.mutate(
@@ -124,13 +138,7 @@ export default function MealDetailScreen() {
         </Pressable>
         <Text className="ml-2 flex-1 text-xl font-display-bold text-neutral-800">Refeição</Text>
         <Pressable
-          onPress={() =>
-            router.push({
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              pathname: "/(app)/meal/[id]/edit" as any,
-              params: { id: meal.id },
-            })
-          }
+          onPress={openEdit}
           accessibilityLabel="Editar refeição"
           accessibilityRole="button"
           className="min-h-[44px] min-w-[44px] items-center justify-center"
@@ -149,6 +157,8 @@ export default function MealDetailScreen() {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        {meal.review_required ? <MealReviewSummary meal={meal} impact={impact} /> : null}
+
         {/* Mesma faixa-borda dos cards de item logo abaixo. Com a barra no meio
             deste card e na borda dos outros, a mesma informação aparecia de
             duas formas diferentes na mesma tela. */}
@@ -194,23 +204,10 @@ export default function MealDetailScreen() {
               key={item.id}
               item={item}
               onDelete={() => void handleRemoveItem(item.id)}
+              review={meal.review_required}
             />
           ))}
         </View>
-
-        {meal.review_required && (
-          <Pressable
-            onPress={handleConfirm}
-            disabled={confirm.isPending}
-            accessibilityRole="button"
-            accessibilityLabel="Confirmar refeição"
-            className="mx-4 mt-6 min-h-[44px] items-center justify-center rounded-full bg-primary-400 px-6 py-3 active:bg-primary-500 disabled:opacity-60"
-          >
-            <Text className="text-base font-sans-semibold text-white">
-              {confirm.isPending ? "Confirmando…" : "Confirmar"}
-            </Text>
-          </Pressable>
-        )}
 
         {/* Os dois destinos, um embaixo do outro e nomeados.
             Compartilhar sai do app como imagem, pela câmera de story; Novo post
@@ -245,6 +242,35 @@ export default function MealDetailScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* Fixo no rodapé enquanto está em revisão: a decisão desta tela é
+          "está certo ou não", e ela não pode ficar escondida abaixo dos itens. */}
+      {meal.review_required && (
+        <View
+          style={shadows.floating}
+          className="flex-row gap-2 border-t border-neutral-100 bg-white px-4 pb-4 pt-3"
+        >
+          <Pressable
+            onPress={openEdit}
+            accessibilityRole="button"
+            accessibilityLabel="Corrigir refeição"
+            className="min-h-[52px] flex-1 items-center justify-center rounded-full border border-neutral-200 bg-white px-4 active:opacity-70"
+          >
+            <Text className="text-base font-sans-semibold text-neutral-700">Corrigir</Text>
+          </Pressable>
+          <Pressable
+            onPress={handleConfirm}
+            disabled={confirm.isPending}
+            accessibilityRole="button"
+            accessibilityLabel="Confirmar refeição"
+            className="min-h-[52px] flex-[2] items-center justify-center rounded-full bg-primary-400 px-4 active:bg-primary-500 disabled:opacity-60"
+          >
+            <Text className="text-base font-sans-semibold text-white">
+              {confirm.isPending ? "Confirmando…" : "Está certo"}
+            </Text>
+          </Pressable>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
