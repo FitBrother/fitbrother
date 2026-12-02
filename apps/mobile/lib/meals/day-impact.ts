@@ -16,3 +16,11 @@ export function dayImpact(
     remainingKcal: Math.round(goalKcal - dayKcal - mealKcal),
   };
 }
+
+export function dayImpactText({ percentOfGoal, remainingKcal }: DayImpact): string {
+  const rest =
+    remainingKcal >= 0
+      ? `restam ${remainingKcal.toLocaleString("pt-BR")} kcal`
+      : `passa ${Math.abs(remainingKcal).toLocaleString("pt-BR")} kcal da meta`;
+  return `${percentOfGoal}% da meta do dia · ${rest}`;
+}

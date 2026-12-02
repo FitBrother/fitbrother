@@ -15,7 +15,7 @@
 - Preços: mensal R$ 30; anual R$ 240 exibido como "R$ 20/mês"; selo "Economize 33%"; trial 7 dias.
 - Regras de ouro de UI do `CLAUDE.md`: só `font-sans-*`/`font-display-*`, `tabular-nums` em números, cores via token, hit target 44pt, `accessibilityLabel`/`Role`, sem `dark:`, ícones `lucide-react-native`, skeleton em vez de `ActivityIndicator` solto.
 - Sem dependência nova.
-- Migrations imutáveis: nova migration `0083_trial_fingerprints.sql`.
+- Migrations imutáveis: nova migration `0089_trial_fingerprints.sql`.
 - RLS ligada em tabela nova.
 
 ## Review Focus
@@ -31,7 +31,7 @@
 ### Task 1: Ledger `trial_fingerprints`
 
 **Files:**
-- Create: `supabase/migrations/0083_trial_fingerprints.sql`
+- Create: `supabase/migrations/0089_trial_fingerprints.sql`
 
 **Interfaces:**
 - Produces: tabela `public.trial_fingerprints(fingerprint text PRIMARY KEY, first_user_id uuid NULL REFERENCES auth.users(id) ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now())`.

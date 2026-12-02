@@ -1,6 +1,5 @@
 import { Redirect, Stack, useRouter } from "expo-router";
 import { useEffect } from "react";
-import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HomeSkeleton } from "@/components/domain/HomeSkeleton";
 import { ScreenFade } from "@/components/ScreenFade";
@@ -15,6 +14,7 @@ import { registerForPushNotificationsAsync } from "@/lib/push";
 import { colors } from "@/lib/colors";
 import { TourProvider } from "@/lib/tour/tour-context";
 import { TourOverlay } from "@/components/tour/TourOverlay";
+import { ConfirmMealBackground, ConfirmMealHost } from "@/lib/confirm-meal/confirm-meal-context";
 
 const SHEET_BG = colors.neutral[50];
 
@@ -72,17 +72,15 @@ function GuardedStack() {
     <TourProvider>
       {/* Linha só a partir de `lg`, casando com o breakpoint da Sidebar: abaixo
           disso ela não existe e a coluna é o layout do mobile. */}
-      <View className="flex-1 lg:flex-row">
+      <ConfirmMealBackground className="flex-1 lg:flex-row">
         <Sidebar />
         <ScreenFade>
           <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
-            {/* Edição e compartilhar são telas comuns, sem `presentation`: um
-                modal nativo cobriria o ConfirmDialog e os toasts, que moram na
-                raiz (o Modal do RN apresenta a partir do VC raiz, que já está
-                apresentando o modal da tela), e no iOS a pergunta nunca
-                apareceria. */}
-            <Stack.Screen name="meal/[id]/edit" options={{ animation: "slide_from_bottom" }} />
-            {/* Sem o gesto de voltar porque arrastar da borda brigaria com o
+            {/* Compartilhar é tela comum, sem `presentation`: um modal nativo
+                cobriria o ConfirmDialog e os toasts, que moram na raiz (o Modal
+                do RN apresenta a partir do VC raiz, que já está apresentando o
+                modal da tela), e no iOS a pergunta nunca apareceria. Sem o
+                gesto de voltar porque arrastar da borda brigaria com o
                 arrasto de foto e sticker. */}
             <Stack.Screen
               name="share/[type]/[id]"
@@ -100,7 +98,8 @@ function GuardedStack() {
             />
           </Stack>
         </ScreenFade>
-      </View>
+      </ConfirmMealBackground>
+      <ConfirmMealHost />
       <TourOverlay />
     </TourProvider>
   );

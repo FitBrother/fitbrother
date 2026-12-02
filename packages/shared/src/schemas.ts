@@ -4,6 +4,7 @@ import { z } from "zod";
 
 export const MealTypeSchema = z.enum(["breakfast", "lunch", "snack", "dinner", "other"]);
 export const UnitSchema = z.enum(["g", "ml", "unit", "slice", "cup", "tbsp", "tsp"]);
+export type Unit = z.infer<typeof UnitSchema>;
 export const SexSchema = z.enum(["male", "female", "other"]);
 export const ActivityLevelSchema = z.enum([
   "sedentary",
@@ -64,6 +65,8 @@ export const CreateMealTextRequestSchema = z.object({
   text: z.string().min(1).max(2000),
   consumed_at: z.string().datetime().optional(),
   locale: z.string().default("pt-BR"),
+  // Sent by clients that open the confirmation screen; older clients omit it.
+  require_confirmation: z.boolean().optional(),
 });
 export type CreateMealTextRequest = z.infer<typeof CreateMealTextRequestSchema>;
 
@@ -79,6 +82,8 @@ export const CreateMealAudioRequestSchema = z.object({
   duration_s: z.number().positive().max(600),
   consumed_at: z.string().datetime().optional(),
   locale: z.string().default("pt-BR"),
+  // Sent by clients that open the confirmation screen; older clients omit it.
+  require_confirmation: z.boolean().optional(),
 });
 export type CreateMealAudioRequest = z.infer<typeof CreateMealAudioRequestSchema>;
 
@@ -87,6 +92,8 @@ export const CreateMealPhotoRequestSchema = z.object({
   image_path: z.string().min(1),
   consumed_at: z.string().datetime().optional(),
   locale: z.string().default("pt-BR"),
+  // Sent by clients that open the confirmation screen; older clients omit it.
+  require_confirmation: z.boolean().optional(),
 });
 export type CreateMealPhotoRequest = z.infer<typeof CreateMealPhotoRequestSchema>;
 
@@ -277,16 +284,51 @@ export const RegisterPushTokenRequestSchema = z.object({
 });
 export type RegisterPushTokenRequest = z.infer<typeof RegisterPushTokenRequestSchema>;
 
+// PostgREST may serialize numeric columns as strings.
+const NullableNumericSchema = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v),
+  z.number().nullable(),
+);
+
+export const FoodSuggestionSchema = z.object({
+  kind: z.enum(["catalog", "recent"]),
+  food_id: UuidSchema.nullable(),
+  name: z.string(),
+  serving_label: z.string().nullable(),
+  serving_grams: NullableNumericSchema,
+  kcal_per_100g: NullableNumericSchema,
+  protein_per_100g: NullableNumericSchema,
+  carbs_per_100g: NullableNumericSchema,
+  fat_per_100g: NullableNumericSchema,
+  quantity: NullableNumericSchema,
+  unit: UnitSchema.nullable(),
+  kcal: NullableNumericSchema,
+  protein_g: NullableNumericSchema,
+  carbs_g: NullableNumericSchema,
+  fat_g: NullableNumericSchema,
+});
+export type FoodSuggestion = z.infer<typeof FoodSuggestionSchema>;
+
+export const FoodSearchResponseSchema = z.object({
+  suggestions: z.array(FoodSuggestionSchema),
+});
+export type FoodSearchResponse = z.infer<typeof FoodSearchResponseSchema>;
+
+// meal_items columns are numeric(7,2).
+const MAX_ITEM_NUMERIC = 99999.99;
+
 export const PatchMealItemSchema = z.object({
   // Pass id to update existing; omit to insert new. Server enforces ownership.
   id: UuidSchema.optional(),
+  // Catalog link; omitted/null means a free-text item.
+  food_id: UuidSchema.nullable().optional(),
   description: z.string().min(1),
-  quantity: z.number().positive(),
+  quantity: z.number().min(0.01).max(MAX_ITEM_NUMERIC),
   unit: UnitSchema,
-  kcal: z.number().nonnegative(),
-  protein_g: z.number().nonnegative(),
-  carbs_g: z.number().nonnegative(),
-  fat_g: z.number().nonnegative(),
+  kcal: z.number().nonnegative().max(MAX_ITEM_NUMERIC),
+  protein_g: z.number().nonnegative().max(MAX_ITEM_NUMERIC),
+  carbs_g: z.number().nonnegative().max(MAX_ITEM_NUMERIC),
+  fat_g: z.number().nonnegative().max(MAX_ITEM_NUMERIC),
 });
 
 export const PatchMealRequestSchema = z.object({
@@ -301,6 +343,8 @@ export const PatchMealRequestSchema = z.object({
   // `image_path` do cliente seria superfície de ataque sem ganho: ele já sabe
   // o path, porque é a mesma função que o upload usa.
   has_photo: z.boolean().optional(),
+  // Flips review_required to false only after the other fields were applied.
+  confirm: z.boolean().optional(),
 });
 export type PatchMealRequest = z.infer<typeof PatchMealRequestSchema>;
 
@@ -725,8 +769,20 @@ export type InsightsResponse = z.infer<typeof InsightsResponseSchema>;
 export const BillingIntervalSchema = z.enum(["month", "year"]);
 export type BillingInterval = z.infer<typeof BillingIntervalSchema>;
 
-export const CreateCheckoutRequestSchema = z.object({ interval: BillingIntervalSchema });
+export const CheckoutUiSchema = z.enum(["hosted", "embedded"]);
+export type CheckoutUi = z.infer<typeof CheckoutUiSchema>;
+
+export const CreateCheckoutRequestSchema = z.object({
+  interval: BillingIntervalSchema,
+  ui: CheckoutUiSchema.default("hosted"),
+});
 export type CreateCheckoutRequest = z.infer<typeof CreateCheckoutRequestSchema>;
+
+export const CheckoutResponseSchema = z.union([
+  z.object({ url: z.string().url() }),
+  z.object({ client_secret: z.string().min(1) }),
+]);
+export type CheckoutResponse = z.infer<typeof CheckoutResponseSchema>;
 
 export const BillingUrlResponseSchema = z.object({ url: z.string().url() });
 export type BillingUrlResponse = z.infer<typeof BillingUrlResponseSchema>;

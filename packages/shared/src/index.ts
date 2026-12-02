@@ -5,3 +5,4 @@ export * from "./targets/index.js";
 export * from "./coach/index.js";
 export type { LLMProvider } from "./llm/provider.js";
 export * from "./billing/index.js";
+export * from "./food-macros.js";

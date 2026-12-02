@@ -3,23 +3,18 @@ import { Keyboard, Pressable, Text, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { X } from "lucide-react-native";
-import * as Localization from "expo-localization";
 import { useProfile } from "@/lib/profile/profile-context";
+import { mealLocale } from "@/lib/locale";
 import { defaultConsumedAtForDay } from "@/lib/dateMath";
-import { newClientMealId, useCreateMealText } from "@/lib/hooks/useCreateMealText";
-import { useCreateMealAudio } from "@/lib/hooks/useCreateMealAudio";
+import { newClientMealId } from "@/lib/hooks/useCreateMealText";
 import { uploadMealAudio } from "@/lib/storage";
 import type { AudioExtension } from "@/lib/audio/recorder";
 import { useAuthSession } from "@/lib/hooks/useAuthSession";
-import { QuotaExceededError, getErrorStatus } from "@/lib/api/meals";
+import { useRegisterMeal } from "@/lib/hooks/useRegisterMeal";
 import { colors } from "@/lib/colors";
 import { MealComposer } from "@/components/domain/MealComposer";
 import { BackfillContextBar } from "@/components/domain/BackfillContextBar";
 import { ErrorBanner, type ErrorBannerVariant } from "@/components/domain/ErrorBanner";
-
-function detectLocale(): string {
-  return Localization.getLocales()[0]?.languageTag ?? "pt-BR";
-}
 
 function formatDayHeader(day: string): string {
   const d = new Date(day + "T12:00:00Z");
@@ -36,9 +31,12 @@ export default function BackfillScreen() {
   const profile = useProfile();
   const session = useAuthSession();
   const userId = session.status === "signed_in" ? session.session.user.id : undefined;
-  const createMeal = useCreateMealText();
-  const createMealAudio = useCreateMealAudio();
   const [banner, setBanner] = useState<ErrorBannerVariant | null>(null);
+  const { submitText, submitAudio, isPending } = useRegisterMeal({
+    leaveScreen: true,
+    requireActive: false,
+    onError: setBanner,
+  });
   const [consumedAt, setConsumedAt] = useState(() =>
     day ? defaultConsumedAtForDay(day, profile) : new Date().toISOString(),
   );
@@ -48,33 +46,15 @@ export default function BackfillScreen() {
       if (!day) return;
       setBanner(null);
       Keyboard.dismiss();
-      createMeal.mutate(
-        {
-          client_meal_id: newClientMealId(),
-          text,
-          consumed_at: consumedAt,
-          locale: detectLocale(),
-          day,
-        },
-        {
-          onSuccess: () => router.back(),
-          onError: (err) => {
-            if (err instanceof QuotaExceededError) {
-              setBanner("quota_exceeded");
-            } else if (err.message === "backfill_window_exceeded") {
-              setBanner("backfill_window_exceeded");
-            } else if (err.message === "request_timeout") {
-              setBanner("offline");
-            } else if ((getErrorStatus(err) ?? 0) >= 500) {
-              setBanner("server_error");
-            } else {
-              setBanner("network");
-            }
-          },
-        },
-      );
+      submitText({
+        client_meal_id: newClientMealId(),
+        text,
+        consumed_at: consumedAt,
+        locale: mealLocale(profile.locale),
+        day,
+      });
     },
-    [createMeal, consumedAt, day, router],
+    [submitText, consumedAt, day, profile.locale],
   );
 
   const handleAudioReady = useCallback(
@@ -90,41 +70,21 @@ export default function BackfillScreen() {
           fileUri: params.fileUri,
           ext: params.ext,
         });
-        createMealAudio.mutate(
-          {
-            client_meal_id,
-            audio_path: path,
-            duration_s,
-            consumed_at: consumedAt,
-            locale: detectLocale(),
-            day,
-          },
-          {
-            onSuccess: () => router.back(),
-            onError: (err) => {
-              if (err instanceof QuotaExceededError) {
-                setBanner("quota_exceeded");
-              } else if (err.message === "backfill_window_exceeded") {
-                setBanner("backfill_window_exceeded");
-              } else if (err.message === "empty_transcription") {
-                setBanner("network");
-              } else if (err.message === "request_timeout") {
-                setBanner("offline");
-              } else if ((getErrorStatus(err) ?? 0) >= 500) {
-                setBanner("server_error");
-              } else {
-                setBanner("network");
-              }
-            },
-          },
-        );
+        submitAudio({
+          client_meal_id,
+          audio_path: path,
+          duration_s,
+          consumed_at: consumedAt,
+          locale: mealLocale(profile.locale),
+          day,
+        });
       } catch (err) {
         // eslint-disable-next-line no-console
         console.warn("[backfill] upload failed:", err);
         setBanner("network");
       }
     },
-    [createMealAudio, consumedAt, day, router, userId],
+    [submitAudio, consumedAt, day, userId, profile.locale],
   );
 
   if (!day) {
@@ -135,7 +95,7 @@ export default function BackfillScreen() {
     );
   }
 
-  const processing = createMeal.isPending || createMealAudio.isPending;
+  const processing = isPending;
 
   return (
     <View className="bg-neutral-50 md:mx-auto md:w-full md:max-w-[640px]">
