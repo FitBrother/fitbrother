@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import {
@@ -22,6 +21,7 @@ import { useState, type ComponentType, type ReactNode } from "react";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar } from "@/components/Avatar";
+import { AvatarCropper } from "@/components/domain/AvatarCropper";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useDialog } from "@/lib/dialog/dialog-context";
 import { EmailConfirmationBanner } from "@/components/domain/EmailConfirmationBanner";
@@ -59,6 +59,7 @@ export default function ProfileScreen() {
   // URL do zero, e ir e voltar entre Perfil e Home recarregava a foto toda
   // vez, mesmo sem ela ter mudado.
   const [avatarBusy, setAvatarBusy] = useState(false);
+  const [cropUri, setCropUri] = useState<string | null>(null);
   const [avatarModal, setAvatarModal] = useState<"actions" | "confirm-remove" | null>(null);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
   const subscription = useSubscription();
@@ -81,22 +82,22 @@ export default function ProfileScreen() {
     }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.82,
+      // O recorte é o AvatarCropper, igual em todas as plataformas: o editor
+      // nativo do picker não existe na web e recortaria duas vezes no celular.
+      allowsEditing: false,
+      quality: 1,
     });
     if (result.canceled || !result.assets[0]) return;
+    setCropUri(result.assets[0].uri);
+  }
+
+  async function uploadCroppedAvatar(croppedUri: string) {
+    if (!user) return;
+    setCropUri(null);
     setAvatarBusy(true);
     try {
-      // 512px é mais que suficiente pro maior uso (perfil, 96pt @3x) — sem
-      // isso a foto original (câmera moderna, alguns megapixels) ia inteira
-      // pro Storage e voltava assim em toda revalidação, pesando download e
-      // decode do <Image> pra caber num círculo de 44-96pt.
-      const resized = await manipulateAsync(result.assets[0].uri, [{ resize: { width: 512 } }], {
-        compress: 0.82,
-        format: SaveFormat.JPEG,
-      });
-      const { path } = await uploadAvatar({ userId: user.id, fileUri: resized.uri });
+      // O cropper já entrega 512px em JPEG — o maior uso (perfil, 96pt @3x).
+      const { path } = await uploadAvatar({ userId: user.id, fileUri: croppedUri });
       await patchAccountAvatar(path);
       update({ avatar_url: path });
       await queryClient.invalidateQueries({ queryKey: accountProfileKey });
@@ -325,6 +326,12 @@ export default function ProfileScreen() {
           </View>
         </View>
       </Modal>
+
+      <AvatarCropper
+        uri={cropUri}
+        onCancel={() => setCropUri(null)}
+        onConfirm={uploadCroppedAvatar}
+      />
 
       {/* Cancelar volta para a folha de opções, não fecha tudo: quem chegou
           aqui veio de lá e provavelmente ainda quer trocar a foto. */}

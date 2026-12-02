@@ -2,6 +2,7 @@ import { Camera, CheckCircle2, UserCircle2 } from "lucide-react-native";
 import { useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { Input } from "@/components/Input";
+import { AvatarCropper } from "@/components/domain/AvatarCropper";
 import { OnboardingChapterShell } from "@/components/onboarding/OnboardingChapterShell";
 import { colors } from "@/lib/colors";
 import { useUsernameAvailable, USERNAME_RE } from "@/lib/hooks/useUsernameAvailable";
@@ -18,6 +19,7 @@ export function IdentityBlock({ onNext, onBack, chapter }: OnboardingBlockProps)
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [cropUri, setCropUri] = useState<string | null>(null);
 
   const normalized = username.trim().toLowerCase();
   const formatOk = USERNAME_RE.test(normalized);
@@ -25,11 +27,18 @@ export function IdentityBlock({ onNext, onBack, chapter }: OnboardingBlockProps)
   const canContinue = formatOk && available === true;
 
   async function handleAvatar() {
+    setAvatarError(null);
+    // Recorte pelo AvatarCropper em todas as plataformas (o editor do picker
+    // não existe na web).
+    const uri = await pickImage({ quality: 1 });
+    if (uri) setCropUri(uri);
+  }
+
+  async function uploadCroppedAvatar(uri: string) {
+    setCropUri(null);
     setUploading(true);
     setAvatarError(null);
     try {
-      const uri = await pickImage({ allowsEditing: true, aspect: [1, 1], quality: 0.7 });
-      if (!uri) return;
       setAvatarPreview(uri);
 
       const userResult = await supabase.auth.getUser();
@@ -60,6 +69,11 @@ export function IdentityBlock({ onNext, onBack, chapter }: OnboardingBlockProps)
       onNext={onNext}
       nextDisabled={!canContinue}
     >
+      <AvatarCropper
+        uri={cropUri}
+        onCancel={() => setCropUri(null)}
+        onConfirm={uploadCroppedAvatar}
+      />
       <View className="gap-6">
         <View className="items-center gap-3">
           <Pressable
