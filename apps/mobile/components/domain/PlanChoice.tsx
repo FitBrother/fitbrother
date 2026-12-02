@@ -99,7 +99,7 @@ export function PlanChoice({
   const [selected, setSelected] = useState<BillingInterval>("year");
   const ctaLabel = trialEligible ? `Começar ${TRIAL_DAYS} dias grátis` : "Assinar agora";
   const reassurance = trialEligible
-    ? `${TRIAL_DAYS} dias grátis · nada é cobrado hoje · cancele quando quiser`
+    ? `${TRIAL_DAYS} dias grátis · 1 teste grátis por cartão · cancele quando quiser`
     : "Cancele quando quiser, direto pelo seu perfil";
 
   return (

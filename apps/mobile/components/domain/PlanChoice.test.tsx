@@ -54,4 +54,12 @@ describe("PlanChoice", () => {
     fireEvent.press(getByText("Assinar agora"));
     expect(onSubscribe).toHaveBeenCalledWith("year");
   });
+
+  test("com trial avisa que é 1 por cartão e não promete 'nada é cobrado hoje'", () => {
+    const { getByText, queryByText } = render(
+      <PlanChoice pending={false} onSubscribe={() => {}} />,
+    );
+    expect(getByText(/1 teste grátis por cartão/)).toBeTruthy();
+    expect(queryByText(/nada é cobrado hoje/i)).toBeNull();
+  });
 });

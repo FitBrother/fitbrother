@@ -32,7 +32,7 @@ export function PaywallBlock({ onNext, chapter }: OnboardingBlockProps) {
     <OnboardingChapterShell
       chapter={chapter}
       title="Fitbrother Premium"
-      subtitle="Experimente tudo por 7 dias grátis. Nada é cobrado hoje e você cancela quando quiser."
+      subtitle="Experimente tudo por 7 dias grátis e cancele quando quiser."
       showNav={false}
     >
       <PlanChoice
