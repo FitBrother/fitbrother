@@ -27,8 +27,9 @@ function mapStatus(status: string): Mapped {
     case "active":
       return { plan: "pro", status: "active" };
     case "past_due":
-    case "unpaid":
       return { plan: "pro", status: "past_due" };
+    // `unpaid` é o fim da cobrança sem cancelar (depende do ajuste de dunning
+    // no painel): com hard paywall, manter como pro seria acesso eterno.
     default:
       return { plan: "free", status: "canceled" };
   }

@@ -2,8 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import type Stripe from "stripe";
 
 vi.mock("../lib/env.js", () => ({ env: {} }));
+const stripeMock = vi.hoisted(() => ({
+  subscriptions: { update: vi.fn(), cancel: vi.fn() },
+}));
+vi.mock("../lib/stripe.js", () => ({ stripeClient: () => stripeMock }));
 
-import { processStripeEvent, type WebhookDeps } from "./stripe-webhook.js";
+import { defaultWebhookDeps, processStripeEvent, type WebhookDeps } from "./stripe-webhook.js";
 
 function sub(status: string, extra: Record<string, unknown> = {}): Stripe.Subscription {
   return {
@@ -383,5 +387,33 @@ describe("trial por cartão", () => {
     const { deps } = makeDeps({ retrieveSubscription: vi.fn(async () => sub("active", card)) });
     await processStripeEvent(created, deps);
     expect(deps.claimTrialFingerprint).not.toHaveBeenCalled();
+  });
+});
+
+describe("endTrialNow", () => {
+  it("cobra na hora com chave de idempotência e erro se o pagamento falhar", async () => {
+    stripeMock.subscriptions.update.mockResolvedValueOnce({});
+    await defaultWebhookDeps().endTrialNow("sub_9");
+    expect(stripeMock.subscriptions.update).toHaveBeenCalledWith(
+      "sub_9",
+      { trial_end: "now", payment_behavior: "error_if_incomplete" },
+      { idempotencyKey: "trial-reuse-sub_9" },
+    );
+    expect(stripeMock.subscriptions.cancel).not.toHaveBeenCalled();
+  });
+
+  it("cartão recusado → cancela a assinatura em vez de deixar past_due", async () => {
+    stripeMock.subscriptions.update.mockRejectedValueOnce(
+      Object.assign(new Error("declined"), { type: "StripeCardError" }),
+    );
+    await defaultWebhookDeps().endTrialNow("sub_9");
+    expect(stripeMock.subscriptions.cancel).toHaveBeenCalledWith("sub_9");
+  });
+
+  it("outros erros do Stripe sobem (o evento é reprocessado)", async () => {
+    stripeMock.subscriptions.update.mockRejectedValueOnce(
+      Object.assign(new Error("boom"), { type: "StripeAPIError" }),
+    );
+    await expect(defaultWebhookDeps().endTrialNow("sub_9")).rejects.toThrow("boom");
   });
 });

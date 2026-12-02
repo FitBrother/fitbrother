@@ -20,7 +20,8 @@ describe("mapStripeSubscription", () => {
     ["trialing", "pro", "trialing"],
     ["active", "pro", "active"],
     ["past_due", "pro", "past_due"],
-    ["unpaid", "pro", "past_due"],
+    // unpaid = o Stripe desistiu de cobrar mas não cancelou: não dá acesso.
+    ["unpaid", "free", "canceled"],
     ["canceled", "free", "canceled"],
     ["incomplete_expired", "free", "canceled"],
   ])("%s -> %s/%s", (stripeStatus, plan, status) => {

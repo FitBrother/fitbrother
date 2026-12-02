@@ -100,7 +100,22 @@ export function defaultWebhookDeps(): WebhookDeps {
       return data?.first_user_id === userId ? "owned" : "taken";
     },
     async endTrialNow(subscriptionId) {
-      await stripeClient().subscriptions.update(subscriptionId, { trial_end: "now" });
+      const stripe = stripeClient();
+      try {
+        // A chave segura o caso de `checkout.session.completed` e
+        // `customer.subscription.created` chegarem juntos: sem ela o segundo
+        // update podia mexer de novo numa assinatura já ativa.
+        await stripe.subscriptions.update(
+          subscriptionId,
+          { trial_end: "now", payment_behavior: "error_if_incomplete" },
+          { idempotencyKey: `trial-reuse-${subscriptionId}` },
+        );
+      } catch (err) {
+        // Cartão recusado: sem isso a assinatura iria para past_due, que
+        // ainda dá acesso — mais tempo grátis do que o trial que se negou.
+        if ((err as { type?: string } | null)?.type !== "StripeCardError") throw err;
+        await stripe.subscriptions.cancel(subscriptionId);
+      }
     },
     async markProcessed(id) {
       const { error } = await supabaseService()
