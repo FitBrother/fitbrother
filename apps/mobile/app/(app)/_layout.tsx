@@ -9,7 +9,8 @@ import { supabase } from "@/lib/supabase";
 import { ProfileProvider, useProfileState } from "@/lib/profile/profile-context";
 import { useAuthSession } from "@/lib/hooks/useAuthSession";
 import { useAchievementsRealtime } from "@/lib/hooks/useAchievementsRealtime";
-import { useSubscriptionRealtime } from "@/lib/hooks/useSubscription";
+import { useSubscription, useSubscriptionRealtime } from "@/lib/hooks/useSubscription";
+import { needsPaywall } from "@/lib/billing-gate";
 import { registerForPushNotificationsAsync } from "@/lib/push";
 import { colors } from "@/lib/colors";
 import { TourProvider } from "@/lib/tour/tour-context";
@@ -22,6 +23,7 @@ function GuardedStack() {
   const router = useRouter();
   const session = useAuthSession();
   const userId = session.status === "signed_in" ? session.session.user.id : undefined;
+  const subscription = useSubscription();
 
   // In-app conquista toast (instant, via Realtime).
   useAchievementsRealtime(userId);
@@ -44,7 +46,7 @@ function GuardedStack() {
     }
   }, [state.status]);
 
-  if (state.status === "loading") {
+  if (state.status === "loading" || subscription.isLoading) {
     // Mesmo raciocínio do gate em app/index.tsx: usar o skeleton da Home (o
     // destino padrão desta stack) em vez de uma casca genérica, pra não
     // trocar de formato de skeleton assim que a Home montar.
@@ -59,6 +61,11 @@ function GuardedStack() {
   }
   if (state.status === "error") {
     return <Redirect href="/" />;
+  }
+  // Erro ao ler a assinatura deixa entrar: uma queda de rede não pode trancar
+  // quem paga fora do app. O realtime revalida quando a conexão volta.
+  if (!subscription.isError && needsPaywall(subscription.data, subscription.isLoading)) {
+    return <Redirect href="/paywall" />;
   }
 
   return (

@@ -16,6 +16,8 @@ interface PlanChoiceProps {
   secondaryLabel?: string;
   onSecondary?: () => void;
   secondaryDisabled?: boolean;
+  /** Falso para quem já assinou antes: o checkout não dá trial de novo, a UI não promete. */
+  trialEligible?: boolean;
 }
 
 const NUM: { fontVariant: ["tabular-nums"] } = { fontVariant: ["tabular-nums"] };
@@ -90,10 +92,15 @@ export function PlanChoice({
   secondaryLabel,
   onSecondary,
   secondaryDisabled = false,
+  trialEligible = true,
 }: PlanChoiceProps) {
   // Anual pré-selecionado: é o plano que o paywall quer vender, e o desconto
   // só aparece como argumento se ele for o ponto de partida.
   const [selected, setSelected] = useState<BillingInterval>("year");
+  const ctaLabel = trialEligible ? `Começar ${TRIAL_DAYS} dias grátis` : "Assinar agora";
+  const reassurance = trialEligible
+    ? `${TRIAL_DAYS} dias grátis · nada é cobrado hoje · cancele quando quiser`
+    : "Cancele quando quiser, direto pelo seu perfil";
 
   return (
     <View className="gap-5">
@@ -123,19 +130,15 @@ export function PlanChoice({
 
       <View className="gap-2">
         <Button
-          label={`Começar ${TRIAL_DAYS} dias grátis`}
+          label={ctaLabel}
           size="lg"
           loading={pending}
           disabled={pending}
           onPress={() => onSubscribe(selected)}
           accessibilityRole="button"
-          accessibilityLabel={`Começar ${TRIAL_DAYS} dias grátis no plano ${
-            selected === "year" ? "anual" : "mensal"
-          }`}
+          accessibilityLabel={`${ctaLabel} no plano ${selected === "year" ? "anual" : "mensal"}`}
         />
-        <Text className="text-center text-xs font-sans text-neutral-500">
-          {TRIAL_DAYS} dias grátis · nada é cobrado hoje · cancele quando quiser
-        </Text>
+        <Text className="text-center text-xs font-sans text-neutral-500">{reassurance}</Text>
       </View>
 
       {secondaryLabel && onSecondary ? (

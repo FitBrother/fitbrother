@@ -57,6 +57,11 @@ export function defaultBillingDeps(): BillingDeps {
 
 const LIVE_STATUSES = new Set<string>(["active", "trialing", "past_due"]);
 
+/** Um trial por conta; o por cartão fica no webhook (`enforceOneTrialPerCard`). */
+function isTrialEligible(row: { provider_subscription_id: string | null } | null): boolean {
+  return env.STRIPE_TRIAL_DAYS > 0 && !row?.provider_subscription_id;
+}
+
 function priceFor(interval: BillingInterval): string {
   const price = interval === "year" ? env.STRIPE_PRICE_ANNUAL : env.STRIPE_PRICE_MONTHLY;
   if (!price) throw new BillingError("billing_not_configured");
@@ -95,7 +100,7 @@ export async function createCheckoutUrl(
   }
 
   const trialDays = env.STRIPE_TRIAL_DAYS;
-  const eligibleForTrial = trialDays > 0 && !row?.provider_subscription_id;
+  const eligibleForTrial = isTrialEligible(row);
 
   const session = await deps.stripe.checkout.sessions.create({
     ui_mode: "hosted_page",
@@ -142,12 +147,19 @@ export async function getSubscription(
   const store = deps?.store ?? supabaseBillingStore();
   const row = await store.getRow(userId);
   if (!row)
-    return { plan: "free", status: "active", current_period_end: null, has_customer: false };
+    return {
+      plan: "free",
+      status: "active",
+      current_period_end: null,
+      has_customer: false,
+      trial_eligible: isTrialEligible(null),
+    };
   return {
     plan: row.plan,
     status: row.status,
     current_period_end: row.current_period_end,
     has_customer: Boolean(row.stripe_customer_id),
+    trial_eligible: isTrialEligible(row),
   };
 }
 

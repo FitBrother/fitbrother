@@ -44,4 +44,14 @@ describe("PlanChoice", () => {
     );
     expect(getByText("Sair da conta")).toBeTruthy();
   });
+
+  test("sem direito a trial o CTA vira 'Assinar agora' e não promete dias grátis", () => {
+    const onSubscribe = jest.fn();
+    const { getByText, queryByText } = render(
+      <PlanChoice pending={false} onSubscribe={onSubscribe} trialEligible={false} />,
+    );
+    expect(queryByText(/grátis/)).toBeNull();
+    fireEvent.press(getByText("Assinar agora"));
+    expect(onSubscribe).toHaveBeenCalledWith("year");
+  });
 });

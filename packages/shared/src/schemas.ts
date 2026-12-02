@@ -736,5 +736,8 @@ export const SubscriptionResponseSchema = z.object({
   status: z.enum(["active", "past_due", "canceled", "trialing"]),
   current_period_end: z.string().nullable(),
   has_customer: z.boolean(),
+  // Opcional porque web e servidor sobem separados: ausente = servidor antigo,
+  // e o cliente trata como elegível (o checkout decide de verdade).
+  trial_eligible: z.boolean().optional(),
 });
 export type SubscriptionResponse = z.infer<typeof SubscriptionResponseSchema>;

@@ -32,14 +32,13 @@ export function PaywallBlock({ onNext, chapter }: OnboardingBlockProps) {
     <OnboardingChapterShell
       chapter={chapter}
       title="Fitbrother Premium"
-      subtitle="Escolha um plano para assinar ou siga com o plano gratuito. Você pode mudar isso depois, no seu perfil."
+      subtitle="Experimente tudo por 7 dias grátis. Nada é cobrado hoje e você cancela quando quiser."
       showNav={false}
     >
       <PlanChoice
         pending={pending}
         onSubscribe={(interval) => void startCheckout(interval)}
-        secondaryLabel="Continuar grátis"
-        onSecondary={onNext}
+        trialEligible={subscription.data?.trial_eligible ?? true}
       />
     </OnboardingChapterShell>
   );

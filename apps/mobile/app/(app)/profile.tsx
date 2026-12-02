@@ -25,7 +25,6 @@ import { Avatar } from "@/components/Avatar";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useDialog } from "@/lib/dialog/dialog-context";
 import { EmailConfirmationBanner } from "@/components/domain/EmailConfirmationBanner";
-import { PlanChoice } from "@/components/domain/PlanChoice";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { InstallPrompt } from "@/components/domain/InstallPrompt";
 import { ProfileSkeleton } from "@/components/domain/ProfileSkeleton";
@@ -62,9 +61,8 @@ export default function ProfileScreen() {
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarModal, setAvatarModal] = useState<"actions" | "confirm-remove" | null>(null);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
-  const [planChoiceOpen, setPlanChoiceOpen] = useState(false);
   const subscription = useSubscription();
-  const { startCheckout, openPortal, pending: billingPending } = useBillingActions();
+  const { openPortal, pending: billingPending } = useBillingActions();
   const profile = account.data?.profile;
   const user = account.data?.user;
   const avatarUrl = useAvatarUrl(profile?.avatar_url);
@@ -246,7 +244,7 @@ export default function ProfileScreen() {
               disabled={billingPending}
               onPress={() => {
                 if (subscriptionPressTarget(subscription.data) === "portal") void openPortal();
-                else setPlanChoiceOpen(true);
+                else router.push("/paywall" as never);
               }}
             />
             <MenuItem
@@ -324,36 +322,6 @@ export default function ProfileScreen() {
                 <Text className="font-sans-semibold text-neutral-700">Cancelar</Text>
               </Pressable>
             </View>
-          </View>
-        </View>
-      </Modal>
-
-      <Modal
-        visible={planChoiceOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setPlanChoiceOpen(false)}
-      >
-        <View className="flex-1 items-center justify-center px-6">
-          <Pressable
-            onPress={() => setPlanChoiceOpen(false)}
-            accessibilityRole="button"
-            accessibilityLabel="Fechar escolha de plano"
-            className="absolute inset-0 bg-black/40"
-          />
-          <View style={shadows.card} className="w-full max-w-sm rounded-2xl bg-white p-5">
-            <Text className="mb-5 text-center font-display-bold text-xl text-neutral-900">
-              Assinar Fitbrother Premium
-            </Text>
-            <PlanChoice
-              pending={billingPending}
-              onSubscribe={(interval) => {
-                void startCheckout(interval).then(() => setPlanChoiceOpen(false));
-              }}
-              secondaryLabel="Agora não"
-              secondaryDisabled={billingPending}
-              onSecondary={() => setPlanChoiceOpen(false)}
-            />
           </View>
         </View>
       </Modal>

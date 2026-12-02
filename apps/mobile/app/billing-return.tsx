@@ -30,7 +30,7 @@ export default function BillingReturn() {
         <Icon size={48} color={cancelled ? colors.neutral[400] : colors.primary[700]} />
         <Text className="mt-4 text-center font-sans-medium text-base text-neutral-900">
           {cancelled
-            ? "Assinatura não concluída. Você pode tentar de novo pelo seu perfil."
+            ? "Assinatura não concluída. Você pode tentar de novo quando quiser."
             : "Pagamento recebido. Você já pode fechar esta janela e voltar ao app."}
         </Text>
         <View className="mt-8 w-full">
