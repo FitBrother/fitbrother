@@ -2,8 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import type Stripe from "stripe";
 
 vi.mock("../lib/env.js", () => ({ env: {} }));
+const stripeMock = vi.hoisted(() => ({
+  subscriptions: { update: vi.fn(), cancel: vi.fn() },
+}));
+vi.mock("../lib/stripe.js", () => ({ stripeClient: () => stripeMock }));
 
-import { processStripeEvent, type WebhookDeps } from "./stripe-webhook.js";
+import { defaultWebhookDeps, processStripeEvent, type WebhookDeps } from "./stripe-webhook.js";
 
 function sub(status: string, extra: Record<string, unknown> = {}): Stripe.Subscription {
   return {
@@ -41,6 +45,8 @@ function makeDeps(over: Partial<WebhookDeps> = {}) {
     markProcessed: vi.fn(async () => {
       calls.push("mark");
     }),
+    claimTrialFingerprint: vi.fn(async () => "claimed" as "claimed" | "owned" | "taken"),
+    endTrialNow: vi.fn(async () => {}),
     ...over,
   } satisfies WebhookDeps;
   return { deps, calls };
@@ -337,5 +343,77 @@ describe("processStripeEvent", () => {
         expect.objectContaining({ plan: "free", provider_subscription_id: "sub_A" }),
       );
     });
+  });
+});
+
+describe("trial por cartão", () => {
+  const card = { default_payment_method: { card: { fingerprint: "fp_1" } } };
+  const created = evt("customer.subscription.created", { id: "sub_1", customer: "cus_1" });
+
+  it("sub trialing com cartão novo → claim, sem encerrar o trial", async () => {
+    const { deps } = makeDeps({ retrieveSubscription: vi.fn(async () => sub("trialing", card)) });
+    await processStripeEvent(created, deps);
+    expect(deps.claimTrialFingerprint).toHaveBeenCalledWith("fp_1", "user-1");
+    expect(deps.endTrialNow).not.toHaveBeenCalled();
+  });
+
+  it("sub trialing com cartão já usado por outro → encerra o trial", async () => {
+    const { deps } = makeDeps({
+      retrieveSubscription: vi.fn(async () => sub("trialing", card)),
+      claimTrialFingerprint: vi.fn(async () => "taken" as const),
+    });
+    await processStripeEvent(created, deps);
+    expect(deps.endTrialNow).toHaveBeenCalledTimes(1);
+    expect(deps.endTrialNow).toHaveBeenCalledWith("sub_1");
+  });
+
+  it("sub trialing com cartão do próprio usuário → não encerra", async () => {
+    const { deps } = makeDeps({
+      retrieveSubscription: vi.fn(async () => sub("trialing", card)),
+      claimTrialFingerprint: vi.fn(async () => "owned" as const),
+    });
+    await processStripeEvent(created, deps);
+    expect(deps.endTrialNow).not.toHaveBeenCalled();
+  });
+
+  it("sub trialing sem default_payment_method → não checa e processa", async () => {
+    const { deps } = makeDeps({ retrieveSubscription: vi.fn(async () => sub("trialing")) });
+    const res = await processStripeEvent(created, deps);
+    expect(res).toBe("processed");
+    expect(deps.claimTrialFingerprint).not.toHaveBeenCalled();
+  });
+
+  it("sub active → não checa fingerprint", async () => {
+    const { deps } = makeDeps({ retrieveSubscription: vi.fn(async () => sub("active", card)) });
+    await processStripeEvent(created, deps);
+    expect(deps.claimTrialFingerprint).not.toHaveBeenCalled();
+  });
+});
+
+describe("endTrialNow", () => {
+  it("cobra na hora com chave de idempotência e erro se o pagamento falhar", async () => {
+    stripeMock.subscriptions.update.mockResolvedValueOnce({});
+    await defaultWebhookDeps().endTrialNow("sub_9");
+    expect(stripeMock.subscriptions.update).toHaveBeenCalledWith(
+      "sub_9",
+      { trial_end: "now", payment_behavior: "error_if_incomplete" },
+      { idempotencyKey: "trial-reuse-sub_9" },
+    );
+    expect(stripeMock.subscriptions.cancel).not.toHaveBeenCalled();
+  });
+
+  it("cartão recusado → cancela a assinatura em vez de deixar past_due", async () => {
+    stripeMock.subscriptions.update.mockRejectedValueOnce(
+      Object.assign(new Error("declined"), { type: "StripeCardError" }),
+    );
+    await defaultWebhookDeps().endTrialNow("sub_9");
+    expect(stripeMock.subscriptions.cancel).toHaveBeenCalledWith("sub_9");
+  });
+
+  it("outros erros do Stripe sobem (o evento é reprocessado)", async () => {
+    stripeMock.subscriptions.update.mockRejectedValueOnce(
+      Object.assign(new Error("boom"), { type: "StripeAPIError" }),
+    );
+    await expect(defaultWebhookDeps().endTrialNow("sub_9")).rejects.toThrow("boom");
   });
 });

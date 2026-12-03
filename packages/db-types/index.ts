@@ -468,6 +468,35 @@ export type Database = {
         };
         Relationships: [];
       };
+      food_aliases: {
+        Row: {
+          alias: string;
+          alias_normalized: string;
+          food_id: string;
+          id: string;
+        };
+        Insert: {
+          alias: string;
+          alias_normalized: string;
+          food_id: string;
+          id?: string;
+        };
+        Update: {
+          alias?: string;
+          alias_normalized?: string;
+          food_id?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "food_aliases_food_id_fkey";
+            columns: ["food_id"];
+            isOneToOne: false;
+            referencedRelation: "foods";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       foods: {
         Row: {
           carbs_per_100g: number;
@@ -1213,6 +1242,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      trial_fingerprints: {
+        Row: {
+          created_at: string;
+          fingerprint: string;
+          first_user_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          fingerprint: string;
+          first_user_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          fingerprint?: string;
+          first_user_id?: string | null;
+        };
+        Relationships: [];
+      };
       user_achievements: {
         Row: {
           achievement_id: string;
@@ -1372,6 +1419,27 @@ export type Database = {
           has_profile: boolean;
           is_anonymous: boolean;
           user_id: string;
+        }[];
+      };
+      fitbrother_foods_autocomplete: {
+        Args: { p_limit?: number; p_query: string };
+        Returns: {
+          carbs_g: number;
+          carbs_per_100g: number;
+          fat_g: number;
+          fat_per_100g: number;
+          food_id: string;
+          kcal: number;
+          kcal_per_100g: number;
+          kind: string;
+          name: string;
+          protein_g: number;
+          protein_per_100g: number;
+          quantity: number;
+          score: number;
+          serving_grams: number;
+          serving_label: string;
+          unit: Database["public"]["Enums"]["unit"];
         }[];
       };
       fitbrother_foods_fuzzy_match: {

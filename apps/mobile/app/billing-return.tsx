@@ -11,7 +11,7 @@ import { subscriptionKey } from "@/lib/hooks/useSubscription";
 
 const MESSAGES = {
   success: "Pagamento recebido. Estamos ativando seu plano.",
-  cancel: "Assinatura não concluída. Você pode tentar de novo pelo seu perfil.",
+  cancel: "Assinatura não concluída. Você pode tentar de novo quando quiser.",
   neutral: "Tudo certo. Você já pode voltar ao app.",
 } as const;
 

@@ -20,6 +20,14 @@ jest.mock("@/lib/dialog/dialog-context", () => ({
 }));
 jest.mock("@/lib/toast/toast-context", () => ({ useToast: () => mockToast }));
 jest.mock("@/lib/profile/profile-context", () => ({ useProfile: () => mockProfile }));
+const mockSummary: { data?: { kcal: number; goal_kcal: number | null } } = {};
+const mockSummaryDay = jest.fn<(day: string) => void>();
+jest.mock("@/lib/hooks/useDailySummary", () => ({
+  useDailySummary: (day: string) => {
+    mockSummaryDay(day);
+    return mockSummary;
+  },
+}));
 jest.mock("@/lib/hooks/useFoodSuggestions", () => ({
   useFoodSuggestions: () => ({ data: [], isLoading: false }),
 }));
@@ -101,6 +109,7 @@ function stepRiceUp() {
 describe("ConfirmMealDrawer", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockSummary.data = undefined;
     mockUpdateState.isPending = false;
     mockMutate.mockImplementation(() => undefined);
   });
@@ -160,6 +169,26 @@ describe("ConfirmMealDrawer", () => {
     test("photo meals show the thumbnail", () => {
       renderDrawer({ source: "app_photo", raw_input: "Foto: u/m.jpg", image_path: null });
       expect(screen.getByTestId("meal-source-photo-placeholder")).toBeTruthy();
+    });
+
+    test("shows the meal's share of the day's goal and what is left after confirming", () => {
+      mockSummary.data = { kcal: 1000, goal_kcal: 2000 };
+      renderDrawer();
+      // 128 + 61 kcal pending; the summary does not count pending meals yet.
+      expect(mockSummaryDay).toHaveBeenCalledWith(DAY);
+      expect(screen.getByText("9% da meta do dia · restam 811 kcal")).toBeTruthy();
+    });
+
+    test("says how much the meal goes over the goal", () => {
+      mockSummary.data = { kcal: 1900, goal_kcal: 2000 };
+      renderDrawer();
+      expect(screen.getByText("9% da meta do dia · passa 89 kcal da meta")).toBeTruthy();
+    });
+
+    test("no goal, no impact line", () => {
+      mockSummary.data = { kcal: 1000, goal_kcal: null };
+      renderDrawer();
+      expect(screen.queryByText(/da meta do dia/)).toBeNull();
     });
 
     test.each([

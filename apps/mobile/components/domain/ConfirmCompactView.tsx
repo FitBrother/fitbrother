@@ -6,6 +6,7 @@ import { colors } from "@/lib/colors";
 import { drawerLabel, headlineText } from "@/lib/confirm-drawer";
 import type { MealConfirmation } from "@/lib/hooks/useMealConfirmation";
 import { ConfirmButton, DiscardLink, KcalTotal } from "./ConfirmDrawerActions";
+import { DayImpactLine } from "./DayImpactLine";
 import { MealMetaLine } from "./MealMetaLine";
 import { MealPhotoThumb, photoPath } from "./MealPhotoThumb";
 
@@ -53,6 +54,8 @@ export function ConfirmCompactView({
         />
         <KcalTotal kcal={c.totals.kcal} size="lg" />
       </View>
+
+      <DayImpactLine kcal={c.totals.kcal} consumedAt={c.consumedAt} />
 
       {uncertain ? (
         <View accessibilityRole="alert" className="flex-row items-center gap-2">

@@ -20,7 +20,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { HomeSkeleton } from "@/components/domain/HomeSkeleton";
-import { queryClient } from "@/lib/query-client";
+import { clearCacheOnSignOut, queryClient } from "@/lib/query-client";
+import { supabase } from "@/lib/supabase";
 import { installKeyboardScrollGuard } from "@/lib/pwa/keyboard-scroll-guard";
 import { registerServiceWorker } from "@/lib/pwa/register-service-worker";
 import { DialogProvider } from "@/lib/dialog/dialog-context";
@@ -53,6 +54,13 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => installKeyboardScrollGuard(), []);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) =>
+      clearCacheOnSignOut(queryClient, event),
+    );
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   // `null` aqui pintava uma tela branca no lugar do skeleton — invisível no
   // nativo (escondida atrás da splash screen do SO), mas perceptível na web,

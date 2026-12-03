@@ -25,6 +25,8 @@ function fakeDeps(over: Partial<WebhookDeps> = {}): WebhookDeps {
     getCurrentSubscription: vi.fn(async () => null),
     applySubscription: vi.fn(async () => {}),
     markProcessed: vi.fn(async () => {}),
+    claimTrialFingerprint: vi.fn(async () => "claimed" as const),
+    endTrialNow: vi.fn(async () => {}),
     ...over,
   };
 }

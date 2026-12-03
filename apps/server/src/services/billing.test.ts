@@ -295,6 +295,7 @@ describe("getSubscription", () => {
       status: "active",
       current_period_end: null,
       has_customer: false,
+      trial_eligible: true,
     });
   });
 
@@ -306,6 +307,7 @@ describe("getSubscription", () => {
       status: "active",
       current_period_end: null,
       has_customer: false,
+      trial_eligible: true,
     });
     expect(stripeClientMock).not.toHaveBeenCalled();
   });
@@ -324,9 +326,18 @@ describe("getSubscription", () => {
       status: "trialing",
       current_period_end: "2026-11-01T00:00:00.000Z",
       has_customer: true,
+      trial_eligible: true,
     });
     const none = makeDeps(row());
     expect((await getSubscription(USER, none.deps)).has_customer).toBe(false);
+  });
+
+  it("trial_eligible some depois da primeira assinatura e com trial desligado", async () => {
+    const used = makeDeps(row({ plan: "free", provider_subscription_id: "sub_old" }));
+    expect((await getSubscription(USER, used.deps)).trial_eligible).toBe(false);
+    mockEnv.STRIPE_TRIAL_DAYS = 0;
+    const fresh = makeDeps(row());
+    expect((await getSubscription(USER, fresh.deps)).trial_eligible).toBe(false);
   });
 });
 
