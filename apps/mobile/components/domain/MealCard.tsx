@@ -81,7 +81,7 @@ export function MealCard({ meal, onPress }: Props) {
       // porque a faixa de macros precisa ir de ponta a ponta, e é o raio daqui
       // que recorta as pontas dela.
       className={[
-        "overflow-hidden rounded-[26px] bg-white active:opacity-70",
+        "overflow-hidden rounded-[26px] bg-surface active:opacity-70",
         isReview ? "border-[1.5px] border-warning-500" : "",
       ].join(" ")}
     >

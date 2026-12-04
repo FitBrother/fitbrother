@@ -81,7 +81,7 @@ export function IdentityBlock({ onNext, onBack, chapter }: OnboardingBlockProps)
             disabled={uploading}
             accessibilityRole="button"
             accessibilityLabel="Escolher avatar"
-            className="min-h-[112px] min-w-[112px] items-center justify-center rounded-full border border-neutral-200 bg-white"
+            className="min-h-[112px] min-w-[112px] items-center justify-center rounded-full border border-neutral-200 bg-surface"
           >
             {avatarPreview ? (
               <Image source={{ uri: avatarPreview }} className="h-28 w-28 rounded-full" />

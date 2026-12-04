@@ -146,7 +146,7 @@ export function GoalBlock({ onNext, onBack, chapter }: OnboardingBlockProps) {
               className={`min-h-[44px] rounded-xl border p-3 ${
                 goal === opt.value
                   ? "border-[1.5px] border-primary-400 bg-primary-50"
-                  : "border-neutral-200 bg-white"
+                  : "border-neutral-200 bg-surface"
               }`}
             >
               <Text className="text-base font-sans-semibold text-neutral-800">{opt.title}</Text>

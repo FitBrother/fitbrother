@@ -83,7 +83,7 @@ export function ItemEditorBody({
         <Text className="font-sans-medium text-xs text-neutral-500">Alimento</Text>
         {item.link.mode === "food" ? (
           <View className="rounded-full bg-neutral-900 px-2 py-0.5">
-            <Text className="font-sans-bold text-[10px] text-white">TACO</Text>
+            <Text className="font-sans-bold text-[10px] text-on-inverse">TACO</Text>
           </View>
         ) : null}
       </View>
@@ -150,7 +150,7 @@ export function ItemEditorBody({
               <Text
                 style={NUM}
                 className={`font-sans-semibold text-sm ${
-                  selected ? "text-white" : "text-neutral-700"
+                  selected ? "text-on-inverse" : "text-neutral-700"
                 }`}
               >
                 {formatNumber(n)} {UNIT_LABEL[item.unit]}
@@ -177,7 +177,7 @@ export function ItemEditorBody({
                 accessibilityLabel={`Unidade ${UNIT_LABEL[u]}`}
                 accessibilityState={{ selected }}
                 className={`min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-4 ${
-                  selected ? "bg-white" : ""
+                  selected ? "bg-raised" : ""
                 }`}
               >
                 <Text

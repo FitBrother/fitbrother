@@ -99,14 +99,14 @@ export function SliderInput({
             accessibilityRole="button"
             accessibilityLabel={`Diminuir ${label.toLowerCase()}`}
             accessibilityState={{ disabled: !canDecrement }}
-            className={`h-11 w-11 items-center justify-center rounded-l-full border border-neutral-200 bg-white active:bg-neutral-50 ${
+            className={`h-11 w-11 items-center justify-center rounded-l-full border border-neutral-200 bg-surface active:bg-neutral-50 ${
               canDecrement ? "" : "opacity-40"
             }`}
           >
             <Minus size={16} color={colors.neutral[600]} />
           </Pressable>
 
-          <View className="h-11 flex-row items-center justify-center border-y border-neutral-200 bg-white px-2">
+          <View className="h-11 flex-row items-center justify-center border-y border-neutral-200 bg-surface px-2">
             <TextInput
               value={text}
               onChangeText={handleChangeText}
@@ -134,7 +134,7 @@ export function SliderInput({
             accessibilityRole="button"
             accessibilityLabel={`Aumentar ${label.toLowerCase()}`}
             accessibilityState={{ disabled: !canIncrement }}
-            className={`h-11 w-11 items-center justify-center rounded-r-full border border-neutral-200 bg-white active:bg-neutral-50 ${
+            className={`h-11 w-11 items-center justify-center rounded-r-full border border-neutral-200 bg-surface active:bg-neutral-50 ${
               canIncrement ? "" : "opacity-40"
             }`}
           >

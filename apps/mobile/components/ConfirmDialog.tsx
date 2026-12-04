@@ -58,7 +58,7 @@ export function ConfirmDialog({
         <View
           style={shadows.card}
           accessibilityViewIsModal
-          className="w-full max-w-sm rounded-2xl bg-white p-5"
+          className="w-full max-w-sm rounded-2xl bg-surface p-5"
         >
           <Text className="text-center font-display-bold text-xl text-neutral-900">{title}</Text>
           {description ? (

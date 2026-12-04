@@ -16,8 +16,6 @@ import { TourProvider } from "@/lib/tour/tour-context";
 import { TourOverlay } from "@/components/tour/TourOverlay";
 import { ConfirmMealBackground, ConfirmMealHost } from "@/lib/confirm-meal/confirm-meal-context";
 
-const SHEET_BG = colors.neutral[50];
-
 function GuardedStack() {
   const state = useProfileState();
   const router = useRouter();
@@ -92,7 +90,7 @@ function GuardedStack() {
                 presentation: "formSheet",
                 sheetAllowedDetents: "fitToContents",
                 sheetCornerRadius: 24,
-                contentStyle: { backgroundColor: SHEET_BG },
+                contentStyle: { backgroundColor: colors.neutral[50] },
                 gestureEnabled: false,
               }}
             />

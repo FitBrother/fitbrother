@@ -19,13 +19,13 @@ export function AppShellSkeleton() {
         <SkeletonBlock width={120} height={16} />
       </View>
       <View className="gap-3 px-4 pt-6">
-        <View style={shadows.card} className="h-28 rounded-[26px] bg-white p-4">
+        <View style={shadows.card} className="h-28 rounded-[26px] bg-surface p-4">
           <SkeletonBlock width="70%" height={14} />
         </View>
-        <View style={shadows.card} className="h-28 rounded-[26px] bg-white p-4">
+        <View style={shadows.card} className="h-28 rounded-[26px] bg-surface p-4">
           <SkeletonBlock width="60%" height={14} />
         </View>
-        <View style={shadows.card} className="h-28 rounded-[26px] bg-white p-4">
+        <View style={shadows.card} className="h-28 rounded-[26px] bg-surface p-4">
           <SkeletonBlock width="50%" height={14} />
         </View>
       </View>

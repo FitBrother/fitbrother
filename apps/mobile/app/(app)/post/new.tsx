@@ -147,7 +147,7 @@ export default function NewPostScreen() {
           maxLength={280}
           placeholder="Escreva uma legenda..."
           placeholderTextColor={colors.neutral[400]}
-          className="min-h-[112px] rounded-2xl border border-neutral-200 bg-white p-4 text-base font-sans text-neutral-800"
+          className="min-h-[112px] rounded-2xl border border-neutral-200 bg-surface p-4 text-base font-sans text-neutral-800"
           textAlignVertical="top"
         />
 
@@ -177,14 +177,14 @@ export default function NewPostScreen() {
             onPress={pickPhoto}
             accessibilityLabel="Adicionar foto"
             accessibilityRole="button"
-            className="min-h-[44px] flex-row items-center justify-center gap-2 rounded-2xl border border-dashed border-neutral-300 bg-white p-4"
+            className="min-h-[44px] flex-row items-center justify-center gap-2 rounded-2xl border border-dashed border-neutral-300 bg-surface p-4"
           >
             <ImagePlus size={20} color={colors.neutral[500]} />
             <Text className="font-sans-medium text-neutral-600">Adicionar foto (opcional)</Text>
           </Pressable>
         )}
 
-        <View className="rounded-2xl bg-white p-4">
+        <View className="rounded-2xl bg-surface p-4">
           <Text className="font-sans-semibold text-neutral-800">Snapshot de macros</Text>
           {meal ? (
             <>

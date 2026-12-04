@@ -49,7 +49,7 @@ export function RecorderLockHint({ visible }: Props) {
           gap: 4,
           padding: 8,
           borderRadius: radii.card,
-          backgroundColor: colors.white,
+          backgroundColor: colors.surface,
         },
         shadows.floating,
       ]}

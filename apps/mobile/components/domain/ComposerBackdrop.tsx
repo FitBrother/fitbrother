@@ -1,12 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
+import { colors, withAlpha } from "@/lib/colors";
 import { LIST_TOP_FADE_HEIGHT } from "./ListTopFade";
-
-/**
- * Cor de fundo da tela (`neutral-50`) em canal RGB, para montar as paradas do
- * gradiente. Hex direto seria proibido em JSX, mas gradiente é a exceção da
- * regra — como SVG/Skia, precisa da cor em formato próprio.
- */
-const CANVAS_RGB = "248, 250, 252";
 
 /**
  * Altura do trecho em degradê, em px. Derivada do fade do topo em vez de
@@ -39,10 +33,11 @@ export const FADE_STOPS = [
 // O LinearGradient exige tuplas de no mínimo dois elementos, e um `.map` sobre
 // FADE_STOPS produziria array simples. As duas primeiras posições são escritas
 // à mão para satisfazer a tupla; o resto é derivado.
-const FADE_COLORS: readonly [string, string, ...string[]] = [
-  `rgba(${CANVAS_RGB}, ${FADE_STOPS[0].alpha})`,
-  `rgba(${CANVAS_RGB}, ${FADE_STOPS[1].alpha})`,
-  ...FADE_STOPS.slice(2).map((stop) => `rgba(${CANVAS_RGB}, ${stop.alpha})`),
+// Read at render: the screen background (`neutral-50`) follows the theme.
+const fadeColors = (): readonly [string, string, ...string[]] => [
+  withAlpha(colors.neutral[50], FADE_STOPS[0].alpha),
+  withAlpha(colors.neutral[50], FADE_STOPS[1].alpha),
+  ...FADE_STOPS.slice(2).map((stop) => withAlpha(colors.neutral[50], stop.alpha)),
 ];
 
 const FADE_LOCATIONS: readonly [number, number, ...number[]] = [
@@ -61,7 +56,7 @@ const FADE_LOCATIONS: readonly [number, number, ...number[]] = [
 export function ComposerBackdrop() {
   return (
     <LinearGradient
-      colors={FADE_COLORS}
+      colors={fadeColors()}
       locations={FADE_LOCATIONS}
       style={{
         pointerEvents: "none",

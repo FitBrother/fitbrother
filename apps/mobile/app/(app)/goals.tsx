@@ -289,7 +289,7 @@ export default function GoalsScreen() {
             onPress={() => setTab("macros")}
             accessibilityRole="tab"
             accessibilityState={{ selected: tab === "macros" }}
-            className={`min-h-[36px] flex-1 items-center justify-center rounded-full ${tab === "macros" ? "bg-white" : ""}`}
+            className={`min-h-[36px] flex-1 items-center justify-center rounded-full ${tab === "macros" ? "bg-raised" : ""}`}
           >
             <Text
               className={`font-sans-semibold text-sm ${tab === "macros" ? "text-neutral-900" : "text-neutral-500"}`}
@@ -301,7 +301,7 @@ export default function GoalsScreen() {
             onPress={() => setTab("body")}
             accessibilityRole="tab"
             accessibilityState={{ selected: tab === "body" }}
-            className={`min-h-[36px] flex-1 items-center justify-center rounded-full ${tab === "body" ? "bg-white" : ""}`}
+            className={`min-h-[36px] flex-1 items-center justify-center rounded-full ${tab === "body" ? "bg-raised" : ""}`}
           >
             <Text
               className={`font-sans-semibold text-sm ${tab === "body" ? "text-neutral-900" : "text-neutral-500"}`}
@@ -505,12 +505,12 @@ export default function GoalsScreen() {
                   className={`min-h-[40px] justify-center rounded-full border px-4 ${
                     activityLevel === opt.value
                       ? "border-neutral-900 bg-neutral-900"
-                      : "border-neutral-200 bg-white"
+                      : "border-neutral-200 bg-surface"
                   }`}
                 >
                   <Text
                     className={`font-sans-semibold text-sm ${
-                      activityLevel === opt.value ? "text-white" : "text-neutral-700"
+                      activityLevel === opt.value ? "text-on-inverse" : "text-neutral-700"
                     }`}
                   >
                     {opt.label}
@@ -532,12 +532,12 @@ export default function GoalsScreen() {
                   className={`min-h-[40px] justify-center rounded-full border px-4 ${
                     goal === opt.value
                       ? "border-neutral-900 bg-neutral-900"
-                      : "border-neutral-200 bg-white"
+                      : "border-neutral-200 bg-surface"
                   }`}
                 >
                   <Text
                     className={`font-sans-semibold text-sm ${
-                      goal === opt.value ? "text-white" : "text-neutral-700"
+                      goal === opt.value ? "text-on-inverse" : "text-neutral-700"
                     }`}
                   >
                     {opt.label}

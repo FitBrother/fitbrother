@@ -1,4 +1,4 @@
-import { colors } from "@/lib/colors";
+import { lightPalette as colors } from "@/lib/theme/palette";
 import type { StoryPresetId } from "./story";
 
 /**
@@ -9,12 +9,7 @@ import type { StoryPresetId } from "./story";
  * interpolação acontece em RGB não-premultiplicado). Partindo da MESMA cor com
  * alpha 0, o degradê só muda de opacidade e o meio fica limpo.
  */
-export function withAlpha(hex: string, alpha: number): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
+export { withAlpha } from "@/lib/colors";
 
 export type StoryPreset = {
   id: StoryPresetId;

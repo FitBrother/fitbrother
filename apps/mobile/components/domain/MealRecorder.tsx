@@ -74,7 +74,7 @@ function PulsingDot() {
 
 /**
  * Equivalente a `min-h-[52px] flex-1 flex-row items-center justify-between
- * rounded-[26px] bg-white px-4`. Altura e raio são os mesmos do pill do input,
+ * rounded-[26px] bg-surface px-4`. Altura e raio são os mesmos do pill do input,
  * para os dois estados do composer terem a mesma silhueta.
  */
 const recorderPillStyle = {
@@ -84,7 +84,6 @@ const recorderPillStyle = {
   alignItems: "center",
   justifyContent: "space-between",
   borderRadius: radii.card,
-  backgroundColor: colors.white,
   paddingHorizontal: 16,
 } as const;
 
@@ -96,7 +95,7 @@ export function MealRecorder({ state, durationMs, meterLevel, onCancel }: Props)
       // Estilo inline, não className: o NativeWind não processa className em
       // componentes do Reanimated. O pill da gravação ficava sem fundo branco,
       // sem altura mínima e sem padding.
-      style={[shadows.floating, recorderPillStyle]}
+      style={[shadows.floating, recorderPillStyle, { backgroundColor: colors.surface }]}
     >
       <View className="flex-row items-center gap-3">
         <PulsingDot />

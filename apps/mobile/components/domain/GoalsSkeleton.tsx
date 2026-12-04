@@ -17,7 +17,7 @@ export function GoalsSkeleton() {
         <SkeletonBlock width="100%" height={28} radius={999} style={{ flex: 1 }} />
       </View>
 
-      <View className="gap-3 rounded-2xl border border-neutral-200 bg-white p-4">
+      <View className="gap-3 rounded-2xl border border-neutral-200 bg-surface p-4">
         <SkeletonBlock width={120} height={11} radius={4} style={{ alignSelf: "center" }} />
         <SkeletonBlock width={150} height={38} radius={8} style={{ alignSelf: "center" }} />
         <View style={{ marginTop: 4 }}>
@@ -25,7 +25,7 @@ export function GoalsSkeleton() {
         </View>
       </View>
 
-      <View className="gap-1 rounded-2xl border border-neutral-200 bg-white p-4">
+      <View className="gap-1 rounded-2xl border border-neutral-200 bg-surface p-4">
         <SkeletonBlock width={150} height={11} radius={4} />
         <SkeletonBlock width="100%" height={10} radius={999} style={{ marginTop: 8 }} />
         {[0, 1, 2].map((i) => (

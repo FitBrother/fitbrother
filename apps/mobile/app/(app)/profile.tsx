@@ -268,7 +268,7 @@ export default function ProfileScreen() {
           <Pressable
             onPress={() => setLogoutConfirm(true)}
             accessibilityRole="button"
-            className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white"
+            className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-full border border-neutral-200 bg-surface"
           >
             <LogOut size={19} color={colors.danger[600]} />
             <Text className="font-sans-semibold text-base text-danger-600">Sair</Text>
@@ -288,7 +288,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Fechar opções da foto do perfil"
             className="absolute inset-0 bg-black/40"
           />
-          <View style={shadows.card} className="w-full max-w-sm rounded-2xl bg-white p-5">
+          <View style={shadows.card} className="w-full max-w-sm rounded-2xl bg-surface p-5">
             <Text className="text-center font-display-bold text-xl text-neutral-900">
               Foto do perfil
             </Text>
@@ -363,7 +363,7 @@ export default function ProfileScreen() {
 
 function MenuSection({ children }: { children: ReactNode }) {
   return (
-    <View className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+    <View className="overflow-hidden rounded-2xl border border-neutral-200 bg-surface">
       {children}
     </View>
   );

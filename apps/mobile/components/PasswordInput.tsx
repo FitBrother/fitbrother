@@ -59,7 +59,7 @@ export const PasswordInput = forwardRef<TextInput, PasswordInputProps>(function 
     <View className="w-full">
       {label && <Text className="mb-1.5 text-sm font-sans-medium text-neutral-700">{label}</Text>}
 
-      <View className={`h-[52px] flex-row items-center rounded-xl bg-white px-4 ${borderStyle}`}>
+      <View className={`h-[52px] flex-row items-center rounded-xl bg-surface px-4 ${borderStyle}`}>
         <TextInput
           ref={ref}
           className="flex-1 text-base font-sans text-neutral-800"

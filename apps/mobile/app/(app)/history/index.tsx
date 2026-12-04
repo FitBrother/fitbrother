@@ -77,7 +77,7 @@ export default function HistoryScreen() {
         </Pressable>
         <Text className="ml-2 flex-1 text-xl font-display-bold text-neutral-800">Histórico</Text>
         {!profile.soft_mode && streakView && (
-          <View style={shadows.floating} className="rounded-full bg-white px-2">
+          <View style={shadows.floating} className="rounded-full bg-surface px-2">
             <StreakCounter
               current={streakView.streak.current_streak}
               atRisk={streakView.atRisk}

@@ -29,7 +29,7 @@ export function ListBlock({
         <Text className="font-sans-bold text-base text-neutral-800">{title}</Text>
         {subtitle}
       </View>
-      <View style={shadows.card} className="overflow-hidden rounded-[26px] bg-white">
+      <View style={shadows.card} className="overflow-hidden rounded-[26px] bg-surface">
         {children}
       </View>
     </View>

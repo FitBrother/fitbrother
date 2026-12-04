@@ -88,7 +88,7 @@ export function OnboardingChapterShell({
   const card = (
     <Animated.View style={[{ flex: 1, width: "100%" }, entranceStyle]}>
       <View
-        className="mx-auto w-full max-w-[560px] flex-1 px-5 py-6 sm:my-8 sm:flex-none sm:rounded-2xl sm:bg-white sm:p-10"
+        className="mx-auto w-full max-w-[560px] flex-1 px-5 py-6 sm:my-8 sm:flex-none sm:rounded-2xl sm:bg-surface sm:p-10"
         style={shadows.card}
       >
         {chapter && (
@@ -120,7 +120,7 @@ export function OnboardingChapterShell({
               disabled={!onBack}
               accessibilityRole="button"
               accessibilityLabel="Voltar"
-              className="h-[52px] w-[52px] items-center justify-center rounded-full bg-white active:bg-neutral-50"
+              className="h-[52px] w-[52px] items-center justify-center rounded-full bg-surface active:bg-neutral-50"
               style={shadows.card}
             >
               <ChevronLeft size={20} color={colors.neutral[800]} />
@@ -157,7 +157,7 @@ export function OnboardingChapterShell({
       <View className="flex-1 flex-row">
         {chapter && (
           <View
-            className="hidden w-[300px] justify-between bg-white px-6 py-10 lg:flex"
+            className="hidden w-[300px] justify-between bg-surface px-6 py-10 lg:flex"
             style={shadows.rail}
           >
             <View className="gap-8">

@@ -4,6 +4,7 @@ import { Check, Info, X } from "lucide-react-native";
 import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/lib/colors";
+import { lightPalette } from "@/lib/theme/palette";
 import { shadows } from "@/lib/shadows";
 
 export type ToastVariant = "success" | "error" | "info";
@@ -22,7 +23,7 @@ export function useToast() {
 const VARIANT_BG: Record<ToastVariant, string> = {
   success: colors.success[500],
   error: colors.danger[500],
-  info: colors.neutral[800],
+  info: lightPalette.neutral[800],
 };
 
 function ToastView({ variant, message }: ToastInput) {

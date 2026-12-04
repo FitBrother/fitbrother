@@ -40,7 +40,7 @@ function Chip({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
-      className={`h-11 flex-row items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 ${
+      className={`h-11 flex-row items-center gap-2 rounded-full border border-neutral-200 bg-surface px-4 ${
         disabled ? "opacity-50" : ""
       }`}
     >

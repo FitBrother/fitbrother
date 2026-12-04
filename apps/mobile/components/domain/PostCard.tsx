@@ -68,7 +68,7 @@ export function PostCard({ post }: { post: Post }) {
     // `overflow-hidden` e sem `p-4` no card: o padding desceu para cada bloco
     // porque a foto agora vai de ponta a ponta, e é o raio daqui que recorta os
     // cantos dela — mesma estrutura do `MealCard`.
-    <View style={shadows.card} className="overflow-hidden rounded-[26px] bg-white">
+    <View style={shadows.card} className="overflow-hidden rounded-[26px] bg-surface">
       <View className="px-4 pt-4">
         {/* Cabeçalho leva ao perfil de quem postou. Um feed onde não dá pra
             tocar no nome de alguém é um mural, não uma rede — e descobrir gente

@@ -62,4 +62,25 @@ describe("PlanChoice", () => {
     expect(getByText(/1 teste grátis por cartão/)).toBeTruthy();
     expect(queryByText(/nada é cobrado hoje/i)).toBeNull();
   });
+
+  test("o Brô usa coroa no anual e comemora no mensal", () => {
+    const { getByTestId, getByText, getByLabelText, queryByTestId } = render(
+      <PlanChoice pending={false} onSubscribe={jest.fn()} />,
+    );
+    expect(getByTestId("bro-accessory-crowned")).toBeTruthy();
+    expect(getByText("Um ano inteiro comigo, brother?")).toBeTruthy();
+    fireEvent.press(getByLabelText(/Plano mensal/));
+    expect(queryByTestId("bro-accessory-crowned")).toBeNull();
+    expect(getByTestId("bro-accessory-celebrating")).toBeTruthy();
+    expect(getByText("Bora começar, brother!")).toBeTruthy();
+  });
+
+  test("CTA fica ocupado e não assina de novo enquanto o checkout abre", () => {
+    const onSubscribe = jest.fn();
+    const { getByRole } = render(<PlanChoice pending onSubscribe={onSubscribe} />);
+    const cta = getByRole("button", { name: /no plano anual/ });
+    expect(cta.props.accessibilityState).toMatchObject({ busy: true, disabled: true });
+    fireEvent.press(cta);
+    expect(onSubscribe).not.toHaveBeenCalled();
+  });
 });

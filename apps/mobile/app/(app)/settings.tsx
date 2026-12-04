@@ -2,6 +2,7 @@ import * as Localization from "expo-localization";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { AccountCard, AccountScreen } from "@/components/account/AccountScreen";
+import { AppearancePicker } from "@/components/account/AppearancePicker";
 import { Button } from "@/components/Button";
 import { WheelPicker } from "@/components/WheelPicker";
 import { patchAccountSettings } from "@/lib/api/account";
@@ -39,6 +40,13 @@ export default function SettingsScreen() {
 
   return (
     <AccountScreen title="Configurações" subtitle="Ajuste como o FitBrother organiza o seu dia.">
+      <AccountCard>
+        <Text className="font-sans-semibold text-base text-neutral-900">Aparência</Text>
+        <Text className="mb-3 mt-1 font-sans text-sm text-neutral-600">
+          Automático segue o tema do seu aparelho.
+        </Text>
+        <AppearancePicker />
+      </AccountCard>
       <AccountCard>
         <Text className="font-sans-semibold text-base text-neutral-900">Fuso horário</Text>
         <Text className="mt-1 font-sans text-sm text-neutral-600">

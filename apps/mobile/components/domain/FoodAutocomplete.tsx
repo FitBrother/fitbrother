@@ -174,7 +174,7 @@ export function FoodAutocomplete({ value, onChangeText, onSelect, autoFocus = fa
         <View
           testID="food-suggestions"
           style={shadows.card}
-          className="mt-2 overflow-hidden rounded-xl border border-neutral-200 bg-white py-1"
+          className="mt-2 overflow-hidden rounded-xl border border-neutral-200 bg-surface py-1"
         >
           {isEmpty ? <SearchHint /> : null}
           {isShort ? <ShortQueryPanel onPickExample={onChangeText} /> : null}

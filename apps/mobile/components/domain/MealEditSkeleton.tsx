@@ -35,7 +35,7 @@ export function MealEditSkeleton() {
           <SkeletonBlock width={128} height={44} radius={22} />
           <SkeletonBlock width={96} height={44} radius={22} />
         </View>
-        <View style={shadows.card} className="rounded-[26px] bg-white p-4">
+        <View style={shadows.card} className="rounded-[26px] bg-surface p-4">
           <View className="mb-3 flex-row items-center justify-between">
             <SkeletonBlock width={120} height={40} />
             <SkeletonBlock width={72} height={28} radius={14} />
@@ -58,7 +58,7 @@ export function MealEditSkeleton() {
           <View
             key={i}
             style={shadows.card}
-            className="flex-row items-center gap-2 rounded-[26px] bg-white py-2 pl-4 pr-2"
+            className="flex-row items-center gap-2 rounded-[26px] bg-surface py-2 pl-4 pr-2"
           >
             <View className="flex-1 gap-2">
               <SkeletonBlock width="70%" height={18} />

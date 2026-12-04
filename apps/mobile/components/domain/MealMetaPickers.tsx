@@ -42,7 +42,7 @@ export function MealTypeModal({
       >
         <View
           style={shadows.card}
-          className="w-full max-w-sm overflow-hidden rounded-2xl bg-white py-2"
+          className="w-full max-w-sm overflow-hidden rounded-2xl bg-surface py-2"
           onStartShouldSetResponder={() => true}
         >
           {MEAL_TYPE_OPTIONS.map((type) => {

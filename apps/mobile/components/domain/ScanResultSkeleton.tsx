@@ -11,7 +11,7 @@ import { shadows } from "@/lib/shadows";
 export function ScanResultSkeleton() {
   return (
     <View className="w-full max-w-sm gap-4 px-6">
-      <View style={shadows.card} className="rounded-[26px] bg-white p-5">
+      <View style={shadows.card} className="rounded-[26px] bg-surface p-5">
         <View className="flex-row items-center gap-4">
           <SkeletonBlock width={64} height={64} radius={12} />
           <View className="flex-1 gap-1.5">
@@ -21,7 +21,7 @@ export function ScanResultSkeleton() {
         </View>
       </View>
 
-      <View style={shadows.card} className="gap-3 rounded-[26px] bg-white p-5">
+      <View style={shadows.card} className="gap-3 rounded-[26px] bg-surface p-5">
         <SkeletonBlock width={140} height={16} />
         {[0, 1, 2, 3].map((i) => (
           <View key={i} className="flex-row items-center justify-between">
