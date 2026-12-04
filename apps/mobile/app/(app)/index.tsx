@@ -59,6 +59,7 @@ import { HomeHeader, greetingFor, TABS, type HomeTab } from "@/components/domain
 import { SwipeableTabs } from "@/components/domain/SwipeableTabs";
 import { MealCardSwipeable } from "@/components/domain/MealCardSwipeable";
 import { MealCardSkeleton } from "@/components/domain/MealCardSkeleton";
+import { MealProcessingCard } from "@/components/domain/MealProcessingCard";
 import { HomeSkeleton } from "@/components/domain/HomeSkeleton";
 import { MealComposer } from "@/components/domain/MealComposer";
 import { ComposerBackdrop, COMPOSER_FADE_HEIGHT } from "@/components/domain/ComposerBackdrop";
@@ -400,7 +401,8 @@ export default function HomeScreen() {
   const renderItem = useMemo(
     () =>
       function MealListItem({ item, index }: { item: OptimisticMeal; index: number }) {
-        if (item.__status === "processing") return <MealCardSkeleton />;
+        if (item.__status === "processing")
+          return <MealProcessingCard source={item.source} createdAt={item.created_at} />;
         return (
           <Animated.View entering={FadeInDown.duration(250).delay(Math.min(index, 9) * 40)}>
             <MealCardSwipeable
