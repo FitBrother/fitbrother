@@ -1,13 +1,12 @@
 import { useEffect, useRef } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { PaywallFrame } from "@/components/domain/PaywallFrame";
 import { PaywallSkeleton } from "@/components/domain/PaywallSkeleton";
 import { PlanChoice } from "@/components/domain/PlanChoice";
-import { OnboardingChapterShell } from "@/components/onboarding/OnboardingChapterShell";
 import { useBillingActions } from "@/lib/hooks/useBillingActions";
 import { useSubscription } from "@/lib/hooks/useSubscription";
 import type { OnboardingBlockProps } from "@/lib/onboarding/types";
 
-export function PaywallBlock({ onNext, chapter }: OnboardingBlockProps) {
+export function PaywallBlock({ onNext }: OnboardingBlockProps) {
   const subscription = useSubscription();
   const { startCheckout, pending } = useBillingActions();
   const advanced = useRef(false);
@@ -22,24 +21,20 @@ export function PaywallBlock({ onNext, chapter }: OnboardingBlockProps) {
 
   if (subscription.isLoading || isPro) {
     return (
-      <SafeAreaView className="flex-1 bg-neutral-50">
+      <PaywallFrame>
         <PaywallSkeleton />
-      </SafeAreaView>
+      </PaywallFrame>
     );
   }
 
   return (
-    <OnboardingChapterShell
-      chapter={chapter}
-      title="Fitbrother Premium"
-      subtitle="Experimente tudo por 7 dias grátis e cancele quando quiser."
-      showNav={false}
-    >
+    <PaywallFrame>
       <PlanChoice
         pending={pending}
         onSubscribe={(interval) => void startCheckout(interval)}
+        subtitle="Experimente tudo por 7 dias grátis e cancele quando quiser."
         trialEligible={subscription.data?.trial_eligible ?? true}
       />
-    </OnboardingChapterShell>
+    </PaywallFrame>
   );
 }

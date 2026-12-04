@@ -1,26 +1,28 @@
 import { View } from "react-native";
-import { SkeletonBlock } from "@/components/Skeleton";
+import { SkeletonBlock, SkeletonCircle } from "@/components/Skeleton";
 
-/** Espelha o PlanChoice: título, 4 benefícios, 2 cards de plano e o CTA. */
+/** Mirrors PlanChoice: Brô, headline, two plan cards side by side and the CTA. */
 export function PaywallSkeleton() {
   return (
-    <View className="mx-auto w-full max-w-[560px] flex-1 px-5 py-6">
-      <View className="mt-7 gap-3">
-        <SkeletonBlock width="80%" height={36} radius={8} />
+    <View className="gap-6">
+      <View className="items-center gap-3">
+        <SkeletonCircle size={160} />
+        <SkeletonBlock width={220} height={36} radius={18} />
+      </View>
+      <View className="gap-3">
+        <SkeletonBlock width="90%" height={36} radius={8} />
+        <SkeletonBlock width="60%" height={36} radius={8} />
         <SkeletonBlock width="100%" height={16} radius={4} />
-        <SkeletonBlock width="70%" height={16} radius={4} />
       </View>
-      <View className="mt-8 gap-3">
-        <SkeletonBlock width="90%" height={18} radius={4} />
-        <SkeletonBlock width="75%" height={18} radius={4} />
-        <SkeletonBlock width="85%" height={18} radius={4} />
-        <SkeletonBlock width="70%" height={18} radius={4} />
+      <View className="mt-2 flex-row gap-3">
+        <View className="flex-1">
+          <SkeletonBlock width="100%" height={104} radius={24} />
+        </View>
+        <View className="flex-1">
+          <SkeletonBlock width="100%" height={104} radius={24} />
+        </View>
       </View>
-      <View className="mt-6 gap-3">
-        <SkeletonBlock width="100%" height={76} radius={16} />
-        <SkeletonBlock width="100%" height={76} radius={16} />
-        <SkeletonBlock width="100%" height={56} radius={28} />
-      </View>
+      <SkeletonBlock width="100%" height={60} radius={30} />
     </View>
   );
 }

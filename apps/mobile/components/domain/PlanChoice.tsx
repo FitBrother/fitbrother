@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { Check } from "lucide-react-native";
 import {
   PLAN_PRICES,
@@ -8,11 +8,13 @@ import {
   type BillingInterval,
 } from "@fitbrother/shared";
 import { Button } from "@/components/Button";
-import { colors } from "@/lib/colors";
+import { Bro } from "@/components/domain/bro/Bro";
+import { darkPalette as dark } from "@/lib/theme/palette";
 
 interface PlanChoiceProps {
   pending: boolean;
   onSubscribe: (interval: BillingInterval) => void;
+  subtitle?: string;
   secondaryLabel?: string;
   onSecondary?: () => void;
   secondaryDisabled?: boolean;
@@ -28,6 +30,11 @@ const BENEFITS = [
   "Registro direto pelo WhatsApp",
   "Streaks, conquistas e ranking com amigos",
 ];
+
+const BRO_LINE: Record<BillingInterval, string> = {
+  year: "Um ano inteiro comigo, brother?",
+  month: "Bora começar, brother!",
+};
 
 function brl(value: number): string {
   return `R$ ${value}`;
@@ -52,43 +59,62 @@ function PlanCard({ interval, selected, onPress }: PlanCardProps) {
       accessibilityState={{ checked: selected }}
       accessibilityLabel={`Plano ${title.toLowerCase()}, ${brl(price.monthlyBRL)} por mês, ${detail}`}
       className={[
-        "min-h-[44px] flex-row items-center gap-3 rounded-2xl border-2 bg-white px-4 py-4",
-        selected ? "border-primary-400 bg-primary-50" : "border-neutral-200",
+        "min-h-[44px] flex-1 rounded-3xl border-2 px-4 pb-4 pt-5",
+        selected ? "border-primary-400 bg-primary-50" : "border-neutral-200 bg-surface",
       ].join(" ")}
     >
-      <View
-        className={[
-          "h-6 w-6 items-center justify-center rounded-full border-2",
-          selected ? "border-primary-400 bg-primary-400" : "border-neutral-300",
-        ].join(" ")}
-      >
-        {selected ? <Check size={14} color={colors.neutral[50]} strokeWidth={3} /> : null}
-      </View>
-      <View className="flex-1">
-        <View className="flex-row items-center gap-2">
-          <Text className="text-base font-sans-semibold text-neutral-800">{title}</Text>
-          {isYear ? (
-            <View className="rounded-full bg-success-500 px-2 py-0.5">
-              <Text className="text-xs font-sans-bold text-white">
-                Economize {annualSavingsPercent()}%
-              </Text>
-            </View>
-          ) : null}
+      {isYear ? (
+        <View className="absolute -top-3 left-4 rounded-full bg-primary-400 px-2.5 py-0.5">
+          <Text className="font-sans-bold text-xs text-ink">
+            Economize {annualSavingsPercent()}%
+          </Text>
         </View>
-        <Text style={NUM} className="mt-0.5 text-sm font-sans text-neutral-500">
-          {detail}
-        </Text>
-      </View>
-      <Text style={NUM} className="text-lg font-display-bold text-neutral-800">
+      ) : null}
+      <Text className="font-sans-semibold text-sm text-neutral-600">{title}</Text>
+      <Text style={NUM} className="mt-1 font-display-bold text-2xl text-neutral-900">
         {brl(price.monthlyBRL)}/mês
       </Text>
+      <Text style={NUM} className="mt-1 font-sans text-xs text-neutral-500">
+        {detail}
+      </Text>
     </Pressable>
+  );
+}
+
+interface PopButtonProps {
+  label: string;
+  loading: boolean;
+  onPress: () => void;
+  accessibilityLabel: string;
+}
+
+/** CTA that sits on a darker lip and sinks into it when pressed. */
+function PopButton({ label, loading, onPress, accessibilityLabel }: PopButtonProps) {
+  return (
+    <View className="rounded-full bg-primary-700">
+      <Pressable
+        onPress={onPress}
+        disabled={loading}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={{ disabled: loading, busy: loading }}
+        style={({ pressed }) => ({ transform: [{ translateY: pressed || loading ? 0 : -5 }] })}
+        className="min-h-[60px] flex-row items-center justify-center rounded-full bg-primary-400 px-6"
+      >
+        {loading ? (
+          <ActivityIndicator color={dark.black} />
+        ) : (
+          <Text className="font-display-bold text-lg text-ink">{label}</Text>
+        )}
+      </Pressable>
+    </View>
   );
 }
 
 export function PlanChoice({
   pending,
   onSubscribe,
+  subtitle,
   secondaryLabel,
   onSecondary,
   secondaryDisabled = false,
@@ -103,19 +129,24 @@ export function PlanChoice({
     : "Cancele quando quiser, direto pelo seu perfil";
 
   return (
-    <View className="gap-5">
-      <View className="gap-2.5">
-        {BENEFITS.map((benefit) => (
-          <View key={benefit} className="flex-row items-start gap-2.5">
-            <View className="mt-0.5 h-5 w-5 items-center justify-center rounded-full bg-primary-50">
-              <Check size={12} color={colors.primary[600]} strokeWidth={3} />
-            </View>
-            <Text className="flex-1 text-sm font-sans-medium text-neutral-700">{benefit}</Text>
-          </View>
-        ))}
+    <View className="gap-6">
+      <View className="items-center">
+        <View className="h-40 w-40 items-center justify-center rounded-full bg-primary-50">
+          <Bro pose={selected === "year" ? "crowned" : "celebrating"} size={136} />
+        </View>
+        <View className="-mt-3 rounded-full border border-neutral-200 bg-neutral-100 px-4 py-2">
+          <Text className="font-sans-semibold text-sm text-neutral-800">{BRO_LINE[selected]}</Text>
+        </View>
       </View>
 
-      <View accessibilityRole="radiogroup" className="gap-3">
+      <View className="gap-2">
+        <Text className="font-display-bold text-4xl text-neutral-900">
+          Registre comendo, não <Text className="bg-primary-400 text-ink"> contando </Text>.
+        </Text>
+        {subtitle ? <Text className="font-sans text-base text-neutral-600">{subtitle}</Text> : null}
+      </View>
+
+      <View accessibilityRole="radiogroup" className="mt-2 flex-row gap-3">
         <PlanCard
           interval="year"
           selected={selected === "year"}
@@ -128,17 +159,25 @@ export function PlanChoice({
         />
       </View>
 
-      <View className="gap-2">
-        <Button
+      <View className="gap-3">
+        <PopButton
           label={ctaLabel}
-          size="lg"
           loading={pending}
-          disabled={pending}
           onPress={() => onSubscribe(selected)}
-          accessibilityRole="button"
           accessibilityLabel={`${ctaLabel} no plano ${selected === "year" ? "anual" : "mensal"}`}
         />
-        <Text className="text-center text-xs font-sans text-neutral-500">{reassurance}</Text>
+        <Text className="text-center font-sans text-xs text-neutral-500">{reassurance}</Text>
+      </View>
+
+      <View className="gap-3 rounded-3xl bg-surface p-5">
+        {BENEFITS.map((benefit) => (
+          <View key={benefit} className="flex-row items-start gap-3">
+            <View className="mt-0.5 h-5 w-5 items-center justify-center rounded-full bg-primary-400">
+              <Check size={12} color={dark.black} strokeWidth={3} />
+            </View>
+            <Text className="flex-1 font-sans-medium text-sm text-neutral-700">{benefit}</Text>
+          </View>
+        ))}
       </View>
 
       {secondaryLabel && onSecondary ? (
