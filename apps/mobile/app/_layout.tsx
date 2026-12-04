@@ -27,9 +27,15 @@ import { registerServiceWorker } from "@/lib/pwa/register-service-worker";
 import { DialogProvider } from "@/lib/dialog/dialog-context";
 import { ConfirmMealProvider } from "@/lib/confirm-meal/confirm-meal-context";
 import { ToastProvider } from "@/lib/toast/toast-context";
+import { ThemeProvider, useTheme } from "@/lib/theme/theme-context";
 import "../global.css";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function ThemedStatusBar() {
+  const { scheme } = useTheme();
+  return <StatusBar style={scheme === "dark" ? "light" : "dark"} />;
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -66,8 +72,10 @@ export default function RootLayout() {
   // nativo (escondida atrás da splash screen do SO), mas perceptível na web,
   // onde o carregamento das Google Fonts pode levar um tempo visível. Os
   // blocos do skeleton não têm texto, então não dependem de `fontsLoaded`.
-  if (!fontsLoaded) return <HomeSkeleton />;
+  return <ThemeProvider>{fontsLoaded ? <AppTree /> : <HomeSkeleton />}</ThemeProvider>;
+}
 
+function AppTree() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
@@ -76,7 +84,7 @@ export default function RootLayout() {
             {/* Dentro do Toast: um erro disparado a partir de um diálogo
                 precisa do toast já montado para ter onde aparecer. */}
             <DialogProvider>
-              <StatusBar style="dark" />
+              <ThemedStatusBar />
               {/* At the root so onboarding can open the drawer that the (app) layout hosts. */}
               <ConfirmMealProvider>
                 <Stack screenOptions={{ headerShown: false, animation: "fade" }} />

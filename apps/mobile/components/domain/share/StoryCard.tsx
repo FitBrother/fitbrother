@@ -1,6 +1,6 @@
 import { Image, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { colors } from "@/lib/colors";
+import { lightPalette as colors } from "@/lib/theme/palette";
 import { shadows } from "@/lib/shadows";
 import { macroEnergySplit } from "@/lib/social/post-format";
 import {

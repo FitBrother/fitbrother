@@ -15,7 +15,7 @@ export function ProfileSkeleton({ variant = "own" }: { variant?: "own" | "public
   if (variant === "public") {
     return (
       <View className="gap-4 px-4 pb-2 pt-3">
-        <View style={shadows.card} className="items-center rounded-[26px] bg-white p-5">
+        <View style={shadows.card} className="items-center rounded-[26px] bg-surface p-5">
           <SkeletonCircle size={80} />
           <SkeletonBlock width={140} height={20} radius={4} style={{ marginTop: 12 }} />
           <SkeletonBlock width={90} height={14} radius={4} style={{ marginTop: 6 }} />
@@ -44,12 +44,12 @@ export function ProfileSkeleton({ variant = "own" }: { variant?: "own" | "public
         <SkeletonBlock width={170} height={14} radius={4} style={{ marginTop: 4 }} />
       </View>
 
-      <View className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+      <View className="overflow-hidden rounded-2xl border border-neutral-200 bg-surface">
         {[0, 1, 2, 3, 4].map((i) => (
           <MenuRowSkeleton key={i} last={i === 4} />
         ))}
       </View>
-      <View className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+      <View className="overflow-hidden rounded-2xl border border-neutral-200 bg-surface">
         {[0, 1, 2].map((i) => (
           <MenuRowSkeleton key={i} last={i === 2} />
         ))}

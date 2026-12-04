@@ -52,7 +52,7 @@ export function ConsentBlock({ onNext, onBack, chapter }: OnboardingBlockProps) 
           return (
             <View
               key={c.key}
-              className="min-h-[52px] flex-row items-center rounded-xl border border-neutral-200 bg-white p-3"
+              className="min-h-[52px] flex-row items-center rounded-xl border border-neutral-200 bg-surface p-3"
             >
               <Pressable
                 onPress={() => setConsent(c.key, !checked)}
@@ -63,7 +63,7 @@ export function ConsentBlock({ onNext, onBack, chapter }: OnboardingBlockProps) 
               >
                 <View
                   className={`h-6 w-6 items-center justify-center rounded-md border ${
-                    checked ? "border-primary-400 bg-primary-400" : "border-neutral-300 bg-white"
+                    checked ? "border-primary-400 bg-primary-400" : "border-neutral-300 bg-surface"
                   }`}
                 >
                   {checked && <Check size={16} color={colors.white} />}
@@ -134,7 +134,7 @@ function HealthDataConsent({ checked, onToggle }: { checked: boolean; onToggle: 
       >
         <View
           className={`h-6 w-6 items-center justify-center rounded-md border ${
-            checked ? "border-primary-500 bg-primary-500" : "border-primary-300 bg-white"
+            checked ? "border-primary-500 bg-primary-500" : "border-primary-300 bg-surface"
           }`}
         >
           {checked && <Check size={16} color={colors.white} />}

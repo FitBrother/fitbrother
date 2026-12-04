@@ -257,7 +257,7 @@ export function FriendsPanel() {
         {/* Sincronização de contatos não tem equivalente confiável no navegador
           (sem Contact Picker API cross-browser) — só faz sentido no app nativo. */}
         {Platform.OS !== "web" && (
-          <View className="mt-2 gap-3 rounded-2xl border border-neutral-200 bg-white p-4">
+          <View className="mt-2 gap-3 rounded-2xl border border-neutral-200 bg-surface p-4">
             <Text className="font-sans-bold text-base text-neutral-800">Conectar contatos</Text>
             <Text className="font-sans text-sm text-neutral-500">
               A busca por username funciona sem telefone. Verificar o WhatsApp só ajuda a encontrar
@@ -278,7 +278,7 @@ export function FriendsPanel() {
                       onChangeText={setPhone}
                       placeholder="(11) 99999-9999"
                       keyboardType="phone-pad"
-                      className="rounded-2xl border border-neutral-200 bg-white p-4 font-sans text-base"
+                      className="rounded-2xl border border-neutral-200 bg-surface p-4 font-sans text-base"
                     />
                     {otpError && (
                       <Text className="font-sans text-sm text-danger-500">{otpError}</Text>
@@ -297,7 +297,7 @@ export function FriendsPanel() {
                       placeholder="000000"
                       keyboardType="number-pad"
                       maxLength={6}
-                      className="rounded-2xl border border-neutral-200 bg-white p-4 text-center font-sans-bold text-2xl"
+                      className="rounded-2xl border border-neutral-200 bg-surface p-4 text-center font-sans-bold text-2xl"
                       style={{ fontVariant: ["tabular-nums"] }}
                     />
                     {otpError && (

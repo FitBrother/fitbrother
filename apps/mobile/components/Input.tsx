@@ -44,7 +44,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
     <View className={`w-full ${containerClassName}`}>
       {label && <Text className="text-sm font-sans-medium text-neutral-700 mb-1.5">{label}</Text>}
 
-      <View className={`flex-row items-center h-[52px] px-4 rounded-xl bg-white ${borderStyle}`}>
+      <View className={`flex-row items-center h-[52px] px-4 rounded-xl bg-surface ${borderStyle}`}>
         {leadingIcon && <View className="mr-3">{leadingIcon}</View>}
 
         <TextInput

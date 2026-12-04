@@ -8,7 +8,7 @@ import { shadows } from "@/lib/shadows";
  */
 export function InsightCardSkeleton() {
   return (
-    <View style={shadows.card} className="rounded-[26px] bg-white p-4">
+    <View style={shadows.card} className="rounded-[26px] bg-surface p-4">
       <View className="flex-row items-center justify-between">
         <SkeletonBlock width="60%" height={18} />
         <SkeletonBlock width={28} height={16} style={{ marginLeft: 12 }} />

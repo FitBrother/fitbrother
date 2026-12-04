@@ -85,7 +85,7 @@ export function InstallPrompt() {
 
   if (install.status === "installable-chrome") {
     return (
-      <View className="min-h-[44px] flex-row items-center justify-between rounded-2xl border border-neutral-200 bg-white p-4">
+      <View className="min-h-[44px] flex-row items-center justify-between rounded-2xl border border-neutral-200 bg-surface p-4">
         <View className="flex-1 pr-3">
           <Text className="font-sans-medium text-base text-neutral-800">Instalar o app</Text>
           <Text className="font-sans text-sm text-neutral-500">
@@ -132,7 +132,7 @@ export function InstallPrompt() {
         onPress={() => setShowGuide(true)}
         accessibilityRole="button"
         accessibilityLabel={title}
-        className="min-h-[44px] flex-row items-center justify-between rounded-2xl border border-neutral-200 bg-white p-4"
+        className="min-h-[44px] flex-row items-center justify-between rounded-2xl border border-neutral-200 bg-surface p-4"
       >
         <View className="flex-1 pr-3">
           <Text className="font-sans-medium text-base text-neutral-800">{title}</Text>
@@ -148,7 +148,7 @@ export function InstallPrompt() {
         onRequestClose={() => setShowGuide(false)}
       >
         <View className="flex-1 items-center justify-center bg-black/40 px-6">
-          <View className="w-full max-w-sm gap-4 rounded-2xl bg-white p-6">
+          <View className="w-full max-w-sm gap-4 rounded-2xl bg-surface p-6">
             <View className="flex-row items-start justify-between">
               <Text className="flex-1 font-sans-bold text-lg text-neutral-800">{title}</Text>
               <Pressable

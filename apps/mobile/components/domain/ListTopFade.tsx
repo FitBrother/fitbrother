@@ -1,10 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-
-/**
- * Cor de fundo da tela (`neutral-50`) em canal RGB. Mesma exceção do
- * ComposerBackdrop: gradiente precisa da cor em formato próprio.
- */
-const CANVAS_RGB = "248, 250, 252";
+import { colors, withAlpha } from "@/lib/colors";
 
 /** Altura do trecho em degradê, em px. */
 export const LIST_TOP_FADE_HEIGHT = 24;
@@ -29,10 +24,10 @@ export function ListTopFade() {
   return (
     <LinearGradient
       colors={[
-        `rgba(${CANVAS_RGB}, 1)`,
-        `rgba(${CANVAS_RGB}, 0.85)`,
-        `rgba(${CANVAS_RGB}, 0.5)`,
-        `rgba(${CANVAS_RGB}, 0)`,
+        withAlpha(colors.neutral[50], 1),
+        withAlpha(colors.neutral[50], 0.85),
+        withAlpha(colors.neutral[50], 0.5),
+        withAlpha(colors.neutral[50], 0),
       ]}
       locations={[0, 0.3, 0.65, 1]}
       style={{

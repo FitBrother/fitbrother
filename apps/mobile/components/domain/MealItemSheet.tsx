@@ -32,7 +32,7 @@ export function MealItemSheet({ visible, item, ...handlers }: Props) {
           accessibilityLabel="Fechar"
           className="flex-1"
         />
-        <View style={shadows.floating} className="max-h-[88%] rounded-t-[26px] bg-white">
+        <View style={shadows.floating} className="max-h-[88%] rounded-t-[26px] bg-surface">
           <ItemEditorBody variant="sheet" item={item} {...handlers} />
         </View>
       </KeyboardAvoidingView>

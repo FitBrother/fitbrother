@@ -30,7 +30,7 @@ React Native · Expo · TypeScript · NativeWind v4 · Tailwind v3 · Supabase (
 4. **Hit target 44×44 pt** em qualquer Pressable. Use `min-w-[44px] min-h-[44px]` ou `hitSlop`.
 5. **`accessibilityLabel` obrigatório** em icon-only buttons; `accessibilityRole` em interativos.
 6. **Sombras:** iOS via `style` + Android via `elevation`. Sempre via `Platform.select` (ver `components/Card.tsx`).
-7. **Sem dark mode no MVP.** Não use `dark:` em código novo.
+7. **Dark mode por token, nunca `dark:`.** Cores vêm das variáveis de `lib/theme/palette.ts` (DESIGN_SYSTEM §10): fundo de card é `bg-surface` (não `bg-white`), texto sobre `bg-neutral-900` é `text-on-inverse`. `colors` do JS se lê no render, nunca em constante de módulo.
 8. **Ícones:** `lucide-react-native` apenas. Não usar `@expo/vector-icons` em código novo.
 9. **Sem tags HTML** (`<div>`, `<h1>`). Use `View`, `Text`, `Pressable`.
 10. **Loading = skeleton, nunca `ActivityIndicator` solto pra carregar uma seção/tela.** Componha com `<SkeletonBlock>` / `<SkeletonText>` / `<SkeletonCircle>` (`components/Skeleton.tsx`, DESIGN_SYSTEM §12.11) num componente `components/domain/<Tela>Skeleton.tsx` que espelha o shape real da tela (mesmos cards, mesmas alturas) — ver `ProfileSkeleton.tsx`/`MealEditSkeleton.tsx` como referência. `ActivityIndicator` só vale dentro de um `Button` (`loading` prop) ou outra ação pontual já em andamento, nunca como placeholder de tela/seção carregando.

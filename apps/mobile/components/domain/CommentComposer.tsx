@@ -83,7 +83,7 @@ export function CommentComposer({
         <View
           style={shadows.floating}
           className={[
-            "min-h-[52px] flex-1 justify-center rounded-[26px] bg-white px-4",
+            "min-h-[52px] flex-1 justify-center rounded-[26px] bg-surface px-4",
             isMultiline ? "py-2" : "",
           ].join(" ")}
         >

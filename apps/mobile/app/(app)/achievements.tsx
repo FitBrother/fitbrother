@@ -54,7 +54,7 @@ export default function AchievementsScreen() {
               <View
                 key={a.code}
                 className={`flex-row items-center gap-3 rounded-2xl border p-4 ${
-                  unlocked ? "border-warning-400 bg-white" : "border-neutral-200 bg-neutral-100"
+                  unlocked ? "border-warning-400 bg-surface" : "border-neutral-200 bg-neutral-100"
                 }`}
               >
                 <View

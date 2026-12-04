@@ -14,7 +14,7 @@ export function MealEditorSaveBar({ saving, onDiscard, onSave }: Props) {
   return (
     <View
       style={{ paddingBottom: insets.bottom + 12 }}
-      className="flex-row gap-3 border-t border-neutral-200 bg-white px-4 pt-3"
+      className="flex-row gap-3 border-t border-neutral-200 bg-surface px-4 pt-3"
     >
       <Button
         label="Descartar"

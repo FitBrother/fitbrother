@@ -60,7 +60,7 @@ export default function PublicProfileScreen() {
 
   const cabecalho = data ? (
     <View className="gap-4 pb-2">
-      <View style={shadows.card} className="items-center rounded-[26px] bg-white p-5">
+      <View style={shadows.card} className="items-center rounded-[26px] bg-surface p-5">
         <Avatar
           uri={data.profile.avatar_url}
           initials={profileInitials(data.profile.display_name, data.profile.username)}

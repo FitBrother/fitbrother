@@ -24,7 +24,7 @@ export function MealShareActions({ mealId }: { mealId: string }) {
         accessibilityRole="button"
         accessibilityLabel="Novo post"
         style={shadows.card}
-        className="min-h-[52px] flex-row items-center justify-center rounded-full bg-white px-6 py-3 active:opacity-70"
+        className="min-h-[52px] flex-row items-center justify-center rounded-full bg-surface px-6 py-3 active:opacity-70"
       >
         <ImagePlus size={18} color={colors.neutral[700]} />
         <Text className="ml-2 font-sans-semibold text-base text-neutral-700">Novo post</Text>

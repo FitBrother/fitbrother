@@ -43,5 +43,5 @@ export function AccountScreen({
 }
 
 export function AccountCard({ children }: { children: ReactNode }) {
-  return <View className="rounded-2xl border border-neutral-200 bg-white p-4">{children}</View>;
+  return <View className="rounded-2xl border border-neutral-200 bg-surface p-4">{children}</View>;
 }

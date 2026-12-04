@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { Camera, Loader2, Mic, Plus, Send, ScanLine } from "lucide-react-native";
-import { colors } from "@/lib/colors";
+import { colors, withAlpha } from "@/lib/colors";
 import { radii } from "@/lib/radii";
 import { shadows } from "@/lib/shadows";
 import { useDialog } from "@/lib/dialog/dialog-context";
@@ -515,7 +515,11 @@ export function MealComposer({
     <View style={{ pointerEvents: "box-none" }}>
       {showBackdropFade && (
         <LinearGradient
-          colors={["rgba(248, 250, 252, 0)", "rgba(248, 250, 252, 0.85)", "rgba(248, 250, 252, 1)"]}
+          colors={[
+            withAlpha(colors.neutral[50], 0),
+            withAlpha(colors.neutral[50], 0.85),
+            withAlpha(colors.neutral[50], 1),
+          ]}
           locations={[0, 0.55, 1]}
           style={{
             pointerEvents: "none",
@@ -553,7 +557,7 @@ export function MealComposer({
                 // abas e avatar — e a altura de controle do app (Button `md`,
                 // Input). O composer é a outra barra flutuante da tela, então
                 // fecha na mesma altura e na mesma curva.
-                "min-h-[52px] flex-1 justify-center rounded-[26px] bg-white px-4",
+                "min-h-[52px] flex-1 justify-center rounded-[26px] bg-surface px-4",
                 isMultiline ? "py-2" : "",
               ].join(" ")}
             >
@@ -611,7 +615,7 @@ export function MealComposer({
                 style={shadows.floating}
                 className={[
                   "h-[52px] w-[52px] items-center justify-center rounded-full",
-                  disabled || processing ? "bg-neutral-200" : "bg-white active:bg-neutral-100",
+                  disabled || processing ? "bg-neutral-200" : "bg-surface active:bg-neutral-100",
                 ].join(" ")}
               >
                 <Plus size={20} color={colors.neutral[800]} />
@@ -626,7 +630,7 @@ export function MealComposer({
               style={shadows.floating}
               className={[
                 "h-[52px] w-[52px] items-center justify-center rounded-full",
-                disabled || processing ? "bg-neutral-200" : "bg-white active:bg-neutral-100",
+                disabled || processing ? "bg-neutral-200" : "bg-surface active:bg-neutral-100",
               ].join(" ")}
             >
               <Camera size={20} color={colors.neutral[800]} />
@@ -640,7 +644,7 @@ export function MealComposer({
               style={shadows.floating}
               className={[
                 "h-[52px] w-[52px] items-center justify-center rounded-full",
-                disabled || processing ? "bg-neutral-200" : "bg-white active:bg-neutral-100",
+                disabled || processing ? "bg-neutral-200" : "bg-surface active:bg-neutral-100",
               ].join(" ")}
             >
               <ScanLine size={20} color={colors.neutral[800]} />
@@ -729,7 +733,7 @@ export function MealComposer({
             pointerEvents="auto"
             style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
           />
-          <View style={shadows.card} className="w-full max-w-xs rounded-2xl bg-white py-2">
+          <View style={shadows.card} className="w-full max-w-xs rounded-2xl bg-surface py-2">
             <Pressable
               onPress={() => {
                 setAttachMenuOpen(false);

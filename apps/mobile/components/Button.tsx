@@ -39,7 +39,7 @@ const containerDisabledStyles: Record<ButtonVariant, string> = {
 
 const labelStyles: Record<ButtonVariant, string> = {
   primary: "text-neutral-900",
-  dark: "text-white",
+  dark: "text-on-inverse",
   outline: "text-neutral-800",
   ghost: "text-primary-400",
 };

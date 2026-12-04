@@ -182,7 +182,7 @@ export default function UserSearch() {
                   isFollowing ? `Deixar de seguir ${item.username}` : `Seguir ${item.username}`
                 }
                 className={`min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-4 ${
-                  isFollowing ? "border border-neutral-200 bg-white" : "bg-primary-400"
+                  isFollowing ? "border border-neutral-200 bg-surface" : "bg-primary-400"
                 }`}
               >
                 <Text

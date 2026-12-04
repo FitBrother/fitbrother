@@ -137,7 +137,7 @@ export function BottomDrawer({
             tabIndex={Platform.OS === "web" ? -1 : undefined}
             accessibilityLabel={accessibilityLabel}
             style={[shadows.floating, { maxHeight: height * maxHeightRatio }]}
-            className="w-full shrink rounded-t-[26px] bg-white md:mx-auto md:w-full md:max-w-[640px]"
+            className="w-full shrink rounded-t-[26px] bg-surface md:mx-auto md:w-full md:max-w-[640px]"
           >
             <View className="items-center pb-2 pt-2">
               <View className="h-1 w-9 rounded-full bg-neutral-300" />

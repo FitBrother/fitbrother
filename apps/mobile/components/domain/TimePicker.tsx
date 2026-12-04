@@ -25,7 +25,7 @@ export function TimePicker({ visible, initialHour, initialMinute, onCancel, onCo
       >
         <View
           style={shadows.card}
-          className="w-full max-w-sm rounded-2xl bg-white p-4"
+          className="w-full max-w-sm rounded-2xl bg-surface p-4"
           onStartShouldSetResponder={() => true}
         >
           <Text className="mb-3 text-center text-base font-sans-semibold text-neutral-800">

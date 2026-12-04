@@ -9,7 +9,7 @@ import { shadows } from "@/lib/shadows";
  */
 export function FeedPostSkeleton() {
   return (
-    <View style={shadows.card} className="rounded-[26px] bg-white p-4">
+    <View style={shadows.card} className="rounded-[26px] bg-surface p-4">
       <View className="flex-row items-center">
         <SkeletonCircle size={44} />
         <View className="ml-3 flex-1 gap-1.5">

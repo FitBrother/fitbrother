@@ -167,8 +167,9 @@ const TAB_LABEL_BASE = {
   flexShrink: 0,
 } as const;
 
-const TAB_LABEL_ACTIVE = { fontFamily: "Inter_700Bold", color: colors.neutral[900] } as const;
-const TAB_LABEL_INACTIVE = { fontFamily: "Inter_500Medium", color: colors.neutral[400] } as const;
+const tabLabelActive = () => ({ fontFamily: "Inter_700Bold", color: colors.neutral[900] }) as const;
+const tabLabelInactive = () =>
+  ({ fontFamily: "Inter_500Medium", color: colors.neutral[400] }) as const;
 
 /**
  * Uma aba da barra de navegação.
@@ -271,7 +272,7 @@ function Tab({
           accessibilityElementsHidden={oculto}
           importantForAccessibility={oculto ? "no-hide-descendants" : "auto"}
           numberOfLines={1}
-          style={[TAB_LABEL_BASE, active ? TAB_LABEL_ACTIVE : TAB_LABEL_INACTIVE, labelStyle]}
+          style={[TAB_LABEL_BASE, active ? tabLabelActive() : tabLabelInactive(), labelStyle]}
         >
           {label}
         </Animated.Text>
@@ -346,7 +347,7 @@ export function HomeHeader({
             accessibilityRole="button"
             accessibilityLabel="Ver histórico de ofensivas"
             style={shadows.floating}
-            className="rounded-full bg-white px-2.5 active:opacity-70"
+            className="rounded-full bg-surface px-2.5 active:opacity-70"
           >
             {/* Chama e número no mesmo corpo (18): o número maior que o ícone
                 criava uma hierarquia de número-herói que competia com o avatar
@@ -364,7 +365,7 @@ export function HomeHeader({
       <View
         onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
         style={shadows.floating}
-        className="flex-1 flex-row rounded-full bg-white p-[3px]"
+        className="flex-1 flex-row rounded-full bg-surface p-[3px]"
       >
         {/* Estilo inline: o NativeWind não processa className em componentes
             do Reanimated. */}

@@ -33,7 +33,7 @@ export function MealItemRow({
     <View
       testID="meal-item-row"
       style={shadows.card}
-      className={`flex-row items-center gap-2 rounded-[26px] bg-white py-2 pl-4 pr-2 ${
+      className={`flex-row items-center gap-2 rounded-[26px] bg-surface py-2 pl-4 pr-2 ${
         hasError ? "border border-danger-500" : ""
       }`}
     >
