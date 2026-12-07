@@ -15,11 +15,12 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { LaunchScreen } from "@/components/domain/LaunchScreen";
+import { LaunchHost } from "@/components/domain/LaunchHost";
+import { LaunchProvider } from "@/lib/launch/launch-context";
 import { clearCacheOnSignOut, queryClient } from "@/lib/query-client";
 import { supabase } from "@/lib/supabase";
 import { installKeyboardScrollGuard } from "@/lib/pwa/keyboard-scroll-guard";
@@ -43,8 +44,6 @@ function hideNativeSplash() {
 }
 
 export default function RootLayout() {
-  const [launchDone, setLaunchDone] = useState(false);
-  const finishLaunch = useCallback(() => setLaunchDone(true), []);
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -77,10 +76,10 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      {fontsLoaded ? <AppTree /> : null}
-      {launchDone ? null : (
-        <LaunchScreen ready={fontsLoaded} onShown={hideNativeSplash} onDone={finishLaunch} />
-      )}
+      <LaunchProvider armed={fontsLoaded}>
+        {fontsLoaded ? <AppTree /> : null}
+        <LaunchHost fontsLoaded={fontsLoaded} onShown={hideNativeSplash} />
+      </LaunchProvider>
     </ThemeProvider>
   );
 }

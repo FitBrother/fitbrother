@@ -28,6 +28,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { pickImage } from "@/lib/media/image-picker";
 import { Info } from "lucide-react-native";
 import { GOALS_DISCLAIMER_TEXT } from "@fitbrother/shared";
+import { useLaunchHold } from "@/lib/launch/launch-context";
 import { reloadApp } from "@/lib/reload-app";
 import { useProfile } from "@/lib/profile/profile-context";
 import { mealLocale } from "@/lib/locale";
@@ -156,6 +157,8 @@ export default function HomeScreen() {
   const session = useAuthSession();
   const userId = session.status === "signed_in" ? session.session.user.id : undefined;
   const summaryQuery = useDailySummary(day);
+  const loadingDay = mealsQuery.isPending || summaryQuery.isPending || avatarUrl === undefined;
+  useLaunchHold(loadingDay);
   useDailySummaryRealtime(userId, day);
   useMealsRealtime(userId, day);
   // Puxar pra atualizar na Home recarrega o app inteiro na web (pega
@@ -649,7 +652,7 @@ export default function HomeScreen() {
   // `avatarUrl === undefined` entra na mesma condição: sem foto (`null`) não
   // segura nada, mas com foto ela some do gate assim que resolver — junto
   // com meals/summary, não depois.
-  if (mealsQuery.isPending || summaryQuery.isPending || avatarUrl === undefined) {
+  if (loadingDay) {
     return (
       <SafeAreaView className="flex-1 bg-neutral-50" edges={["top", "left", "right"]}>
         <HomeSkeleton />
