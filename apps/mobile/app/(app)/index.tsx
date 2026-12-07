@@ -49,7 +49,8 @@ import { colors } from "@/lib/colors";
 import { Motion } from "@/lib/motion";
 import { nextCollapse } from "@/lib/summary-collapse";
 import { collapseSpacer } from "@/lib/summary-geometry";
-import { uploadMealAudio, uploadMealPhoto } from "@/lib/storage";
+import { uploadMealAudio } from "@/lib/storage";
+import { subscribeKeyboardInset } from "@/lib/pwa/keyboard-inset";
 import type { AudioExtension } from "@/lib/audio/recorder";
 import { Card } from "@/components/Card";
 import { PullToRefresh } from "@/components/PullToRefresh";
@@ -332,15 +333,10 @@ export default function HomeScreen() {
     try {
       const uri = await pickImage();
       if (!uri) return;
-      const client_meal_id = newClientMealId();
-      const { path } = await uploadMealPhoto({
-        userId,
-        mealId: client_meal_id,
-        fileUri: uri,
-      });
       submitPhoto({
-        client_meal_id,
-        image_path: path,
+        client_meal_id: newClientMealId(),
+        user_id: userId,
+        file_uri: uri,
         locale: mealLocale(profile.locale),
         day,
       });
@@ -370,6 +366,11 @@ export default function HomeScreen() {
   // default duration.
   const keyboardHeight = useSharedValue(0);
   useEffect(() => {
+    if (Platform.OS === "web") {
+      return subscribeKeyboardInset((inset) => {
+        keyboardHeight.value = withTiming(inset, { duration: 120 });
+      });
+    }
     const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
     const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
 

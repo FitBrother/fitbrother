@@ -3,6 +3,7 @@ import { act, render, screen, waitFor } from "@testing-library/react-native";
 import { Text } from "react-native";
 
 let mockStored: string | null = null;
+let mockSyncStored: string | null | undefined = undefined;
 let mockSystem: "light" | "dark" | null = "light";
 const mockSave = jest.fn(async (value: string) => {
   mockStored = value;
@@ -10,6 +11,7 @@ const mockSave = jest.fn(async (value: string) => {
 
 jest.mock("./theme-storage", () => ({
   loadPreference: async () => mockStored,
+  readPreferenceSync: () => mockSyncStored,
   savePreference: (value: string) => mockSave(value),
 }));
 
@@ -38,6 +40,7 @@ function mount() {
 
 beforeEach(() => {
   mockStored = null;
+  mockSyncStored = undefined;
   mockSystem = "light";
   mockSave.mockClear();
 });
@@ -64,5 +67,11 @@ describe("ThemeProvider", () => {
     act(() => api!.setPreference("dark"));
     expect(await screen.findByText("dark:dark:#191919")).toBeTruthy();
     await waitFor(() => expect(mockSave).toHaveBeenCalledWith("dark"));
+  });
+
+  test("paints the stored scheme on the first frame when storage is synchronous", () => {
+    mockSyncStored = "dark";
+    mount();
+    expect(screen.getByText("dark:dark:#191919")).toBeTruthy();
   });
 });

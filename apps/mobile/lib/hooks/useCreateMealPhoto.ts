@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { MealResponse } from "@fitbrother/shared";
 import { createMealPhoto } from "@/lib/api/meals";
+import { uploadMealPhoto } from "@/lib/storage";
 import { dailySummariesHistoryKey } from "./useDailySummaries";
 import { dailySummaryKey } from "./useDailySummary";
 import { mealDetailKey, mealsForDayKey } from "./useMealsForDay";
@@ -9,7 +10,8 @@ import type { OptimisticMeal } from "./useCreateMealText";
 
 type Args = {
   client_meal_id: string;
-  image_path: string;
+  user_id: string;
+  file_uri: string;
   consumed_at?: string;
   locale: string;
   day: string;
@@ -48,13 +50,20 @@ export function useCreateMealPhoto() {
     Args,
     Context
   >({
-    mutationFn: (args) =>
-      createMealPhoto({
+    // Uploading inside the mutation lets onMutate show Brô before the photo leaves the device.
+    mutationFn: async (args) => {
+      const { path } = await uploadMealPhoto({
+        userId: args.user_id,
+        mealId: args.client_meal_id,
+        fileUri: args.file_uri,
+      });
+      return createMealPhoto({
         client_meal_id: args.client_meal_id,
-        image_path: args.image_path,
+        image_path: path,
         consumed_at: args.consumed_at,
         locale: args.locale,
-      }),
+      });
+    },
     onMutate: async (args) => {
       await queryClient.cancelQueries({ queryKey: mealsForDayKey(args.day) });
       const previous = queryClient.getQueryData<MealResponse[]>(mealsForDayKey(args.day));

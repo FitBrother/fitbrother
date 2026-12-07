@@ -29,4 +29,22 @@ describe("TimePicker", () => {
   ])("opening at %i:%i confirms minute %i", (hour, minute, expected) => {
     expect(confirmWith(hour, minute)).toHaveBeenCalledWith(hour, expected);
   });
+
+  test("'Agora' picks the current time rounded to the minute wheel", () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 7, 19, 43) });
+    const onConfirm = jest.fn();
+    render(
+      <TimePicker
+        visible
+        initialHour={8}
+        initialMinute={0}
+        onCancel={jest.fn()}
+        onConfirm={onConfirm}
+      />,
+    );
+    fireEvent.press(screen.getByLabelText("Usar horário atual"));
+    fireEvent.press(screen.getByLabelText("Confirmar"));
+    jest.useRealTimers();
+    expect(onConfirm).toHaveBeenCalledWith(19, 45);
+  });
 });

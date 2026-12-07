@@ -13,7 +13,7 @@ import { Platform, useColorScheme, View } from "react-native";
 import { applyScheme } from "@/lib/colors";
 import { cssVars, paletteFor, type Scheme } from "./palette";
 import { parsePreference, resolveScheme, type ThemePreference } from "./theme-preference";
-import { loadPreference, savePreference } from "./theme-storage";
+import { loadPreference, readPreferenceSync, savePreference } from "./theme-storage";
 
 interface ThemeContextValue {
   preference: ThemePreference;
@@ -30,12 +30,15 @@ function applyWebVars(scheme: Scheme) {
   for (const [name, value] of Object.entries(cssVars(paletteFor(scheme))))
     root.style.setProperty(name, value);
   root.style.colorScheme = scheme;
-  root.style.backgroundColor = paletteFor(scheme).canvas;
+  root.style.backgroundColor = paletteFor(scheme).neutral[50];
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [preference, setPreferenceState] = useState<ThemePreference | null>(null);
+  const [preference, setPreferenceState] = useState<ThemePreference | null>(() => {
+    const stored = readPreferenceSync();
+    return stored === undefined ? null : parsePreference(stored);
+  });
   const scheme = resolveScheme(preference ?? "system", system === "dark" ? "dark" : "light");
 
   useEffect(() => {

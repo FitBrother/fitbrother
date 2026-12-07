@@ -54,7 +54,8 @@ const audioArgs = {
 };
 const photoArgs = {
   client_meal_id: "c3",
-  image_path: "u/c3.jpg",
+  user_id: "u",
+  file_uri: "blob:c3",
   locale: "pt-BR",
   day: "2026-11-25",
 };

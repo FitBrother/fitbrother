@@ -51,6 +51,21 @@
       });
     </script>
 
+    <!-- Paints the saved theme before the bundle loads; key and colors mirror lib/theme. -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("fitbrother.theme");
+          var dark =
+            saved === "dark" ||
+            (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var root = document.documentElement;
+          root.style.colorScheme = dark ? "dark" : "light";
+          root.style.backgroundColor = dark ? "#000000" : "#F8FAFC";
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       /* These styles make the body full-height */

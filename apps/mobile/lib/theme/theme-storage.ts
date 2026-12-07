@@ -3,6 +3,16 @@ import { Platform } from "react-native";
 import { THEME_PREFERENCE_KEY } from "./theme-preference";
 
 // Same split as lib/supabase.ts: SecureStore doesn't exist on web.
+/** Web storage answers synchronously, so the first frame can already use the saved theme. */
+export function readPreferenceSync(): string | null | undefined {
+  if (Platform.OS !== "web") return undefined;
+  try {
+    return window.localStorage.getItem(THEME_PREFERENCE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export async function loadPreference(): Promise<string | null> {
   if (Platform.OS !== "web") return SecureStore.getItemAsync(THEME_PREFERENCE_KEY);
   try {
