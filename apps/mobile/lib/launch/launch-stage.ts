@@ -15,7 +15,11 @@ const STEPS: Pick<LaunchStage, "pose" | "label">[] = [
   { pose: "counting", label: "Somando calorias e macros" },
 ];
 
-export function launchStage(elapsedMs: number): LaunchStage {
+const RELOAD_FIRST_LABEL = "Atualizando o app";
+
+/** A forced reload says it is refreshing; the data steps after it are the same as a cold start. */
+export function launchStage(elapsedMs: number, reload = false): LaunchStage {
   const step = Math.min(2, Math.floor(elapsedMs / LAUNCH_STEP_MS)) as 0 | 1 | 2;
-  return { step, ...STEPS[step]! };
+  const label = reload && step === 0 ? RELOAD_FIRST_LABEL : STEPS[step]!.label;
+  return { step, pose: STEPS[step]!.pose, label };
 }

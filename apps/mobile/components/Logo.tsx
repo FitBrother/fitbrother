@@ -12,6 +12,7 @@ interface LogoProps {
   height: number;
   variant?: LogoVariant;
   className?: string;
+  onLoad?: () => void;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -36,7 +37,7 @@ const SOURCES: Record<LogoVariant, number> = {
  * É puramente apresentacional: quem precisa de logo clicável envolve num
  * `Pressable` (ver `app/(auth)/welcome.tsx`).
  */
-export function Logo({ height, variant = "menta", className }: LogoProps) {
+export function Logo({ height, variant = "menta", className, onLoad }: LogoProps) {
   return (
     <Image
       source={SOURCES[variant]}
@@ -44,6 +45,7 @@ export function Logo({ height, variant = "menta", className }: LogoProps) {
       resizeMode="contain"
       accessibilityLabel="Fitbrother"
       className={className}
+      onLoad={onLoad}
     />
   );
 }

@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { isForcedReload } from "@/lib/launch/launch-reason";
 import { LAUNCH_STEP_MS } from "@/lib/launch/launch-stage";
+
+jest.mock("@/lib/launch/launch-reason", () => ({ isForcedReload: jest.fn(() => false) }));
 import { LaunchScreen } from "./LaunchScreen";
 
 beforeEach(() => {
@@ -19,6 +22,13 @@ describe("LaunchScreen", () => {
     expect(screen.getByLabelText("Fitbrother")).toBeTruthy();
   });
 
+  test("says it is refreshing when the page was reloaded", () => {
+    jest.mocked(isForcedReload).mockReturnValueOnce(true);
+    render(<LaunchScreen ready={false} onShown={jest.fn()} onDone={jest.fn()} />);
+    expect(screen.getByText("Atualizando o app")).toBeTruthy();
+    expect(screen.queryByText("Abrindo o seu dia")).toBeNull();
+  });
+
   test("walks through the steps while the app is still loading", () => {
     render(<LaunchScreen ready={false} onShown={jest.fn()} onDone={jest.fn()} />);
     act(() => jest.advanceTimersByTime(LAUNCH_STEP_MS));
@@ -27,13 +37,23 @@ describe("LaunchScreen", () => {
     expect(screen.getByText("Somando calorias e macros")).toBeTruthy();
   });
 
-  test("tells the root once it has laid out so the native splash can go", () => {
+  test("waits for the logo before telling the root it can reveal the screen", () => {
     const onShown = jest.fn();
     render(<LaunchScreen ready={false} onShown={onShown} onDone={jest.fn()} />);
-    const root = screen.getByLabelText("Abrindo o Fitbrother");
-    fireEvent(root, "layout");
-    fireEvent(root, "layout");
-    act(() => jest.runOnlyPendingTimers());
+    fireEvent(screen.getByLabelText("Abrindo o Fitbrother"), "layout");
+    act(() => jest.advanceTimersByTime(50));
+    expect(onShown).not.toHaveBeenCalled();
+    fireEvent(screen.getByLabelText("Fitbrother"), "load");
+    act(() => jest.advanceTimersByTime(50));
+    expect(onShown).toHaveBeenCalledTimes(1);
+  });
+
+  test("reveals anyway if the logo never loads", () => {
+    const onShown = jest.fn();
+    render(<LaunchScreen ready={false} onShown={onShown} onDone={jest.fn()} />);
+    fireEvent(screen.getByLabelText("Abrindo o Fitbrother"), "layout");
+    act(() => jest.advanceTimersByTime(700));
+    act(() => jest.advanceTimersByTime(50));
     expect(onShown).toHaveBeenCalledTimes(1);
   });
 

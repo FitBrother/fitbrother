@@ -1,6 +1,7 @@
 #!/bin/bash
 # Renders the idle Brô (assets/brand/bro.svg) into the native splash PNG.
-# Keep bro.svg in sync with components/domain/bro/Bro.tsx. macOS + Google Chrome; run from apps/mobile/.
+# Keep bro.svg in sync with components/domain/bro/Bro.tsx. Its viewBox is centered on the body, not on the
+# accessories box, so the splash centers Brô. macOS + Google Chrome; run from apps/mobile/.
 set -euo pipefail
 
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
