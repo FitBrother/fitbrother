@@ -13,8 +13,8 @@ Same scene as the meal-processing card (`MealProcessingCard`): Brô swaps access
 Three layers, because the saved theme is only readable from JS:
 
 1. **Native splash** (`expo-splash-screen` plugin in `app.json`): static Brô, follows the system theme. `userInterfaceStyle` is `automatic` so iOS reports the dark system theme.
-2. **JS overlay** (`LaunchScreen`, `LaunchHost`): reads the saved preference through `ThemeProvider`, keeps Brô where the native image was, then animates. Text starts after 500 ms so fast launches stay a plain Brô.
-3. **Web/PWA** (`public/index.html`): inline script reads `fitbrother.theme` before first paint and renders an HTML/CSS Brô. A forced reload (pull to refresh calls `window.location.reload()`) shows the same splash.
+2. **JS overlay** (`LaunchScreen`, `LaunchHost`): reads the saved preference through `ThemeProvider`, keeps Brô where the native image was, then animates. It opens complete (Brô with headphones, label, bars and the FitBrother logo at the bottom), with no staged reveal; the native image is the only part that shows Brô alone, since it cannot draw text or a bottom-aligned logo.
+3. **Web/PWA** (`public/index.html`): inline script reads `fitbrother.theme` before first paint and renders the same complete layout in HTML/CSS (logo from `public/brand/`). A forced reload (pull to refresh calls `window.location.reload()`) shows the same splash.
 
 ## Decision: when does the splash close
 
