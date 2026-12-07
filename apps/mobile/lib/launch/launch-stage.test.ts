@@ -18,4 +18,14 @@ describe("launchStage", () => {
   it("holds on the last step while the app is still loading", () => {
     expect(launchStage(LAUNCH_STEP_MS * 30).step).toBe(2);
   });
+
+  it("says it is refreshing on a forced reload, then follows the usual steps", () => {
+    expect(launchStage(0, true)).toEqual({
+      step: 0,
+      pose: "listening",
+      label: "Atualizando o app",
+    });
+    expect(launchStage(LAUNCH_STEP_MS, true).label).toBe("Buscando suas refeições");
+    expect(launchStage(0, false).label).toBe("Abrindo o seu dia");
+  });
 });

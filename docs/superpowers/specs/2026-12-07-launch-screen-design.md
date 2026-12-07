@@ -55,3 +55,4 @@ That removes the "skeleton, then another skeleton" flicker without lengthening t
 - Brô is centered by his body, not by his SVG box (the box leaves room for accessories, so the body sits 14 units low). `bro.svg`/`bro-splash.png` use a body-centered viewBox and `LaunchScreen`/the HTML splash shift the live Brô up by the same amount.
 - The overlay label uses the system font on purpose: the app fonts are still loading while it shows, and on web a not-yet-loaded font hides the text.
 - The overlay has an explicit `zIndex`/`elevation` so nothing from the app tree mounting underneath can paint above it.
+- A forced reload (F5, pull to refresh or the new-version banner, detected through the navigation timing type `reload`) shows "Atualizando o app" as the first label instead of "Abrindo o seu dia"; the data steps after it are the same. Native has no page reload, so it always shows the cold-start text.

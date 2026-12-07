@@ -10,6 +10,7 @@ import Animated, {
 import { initialWindowMetrics } from "react-native-safe-area-context";
 import { Bro } from "@/components/domain/bro/Bro";
 import { Logo } from "@/components/Logo";
+import { isForcedReload } from "@/lib/launch/launch-reason";
 import { LAUNCH_STEP_MS, launchStage } from "@/lib/launch/launch-stage";
 
 /** Same width as the native splash image, so Brô doesn't jump when this takes over. */
@@ -31,7 +32,8 @@ interface LaunchScreenProps {
 /** Covers the app until it is ready: Brô stays centered like the native splash and takes notes. */
 export function LaunchScreen({ ready, onShown, onDone }: LaunchScreenProps) {
   const [elapsed, setElapsed] = useState(0);
-  const stage = launchStage(elapsed);
+  const [reload] = useState(isForcedReload);
+  const stage = launchStage(elapsed, reload);
   const reduced = useReducedMotion();
   const shown = useRef(false);
   const [laidOut, setLaidOut] = useState(false);

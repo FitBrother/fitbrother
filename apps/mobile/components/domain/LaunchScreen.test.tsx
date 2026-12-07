@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { isForcedReload } from "@/lib/launch/launch-reason";
 import { LAUNCH_STEP_MS } from "@/lib/launch/launch-stage";
+
+jest.mock("@/lib/launch/launch-reason", () => ({ isForcedReload: jest.fn(() => false) }));
 import { LaunchScreen } from "./LaunchScreen";
 
 beforeEach(() => {
@@ -17,6 +20,13 @@ describe("LaunchScreen", () => {
     expect(screen.getByText("Abrindo o seu dia")).toBeTruthy();
     expect(screen.getByTestId("bro-accessory-listening")).toBeTruthy();
     expect(screen.getByLabelText("Fitbrother")).toBeTruthy();
+  });
+
+  test("says it is refreshing when the page was reloaded", () => {
+    jest.mocked(isForcedReload).mockReturnValueOnce(true);
+    render(<LaunchScreen ready={false} onShown={jest.fn()} onDone={jest.fn()} />);
+    expect(screen.getByText("Atualizando o app")).toBeTruthy();
+    expect(screen.queryByText("Abrindo o seu dia")).toBeNull();
   });
 
   test("walks through the steps while the app is still loading", () => {
