@@ -15,11 +15,11 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { HomeSkeleton } from "@/components/domain/HomeSkeleton";
+import { LaunchScreen } from "@/components/domain/LaunchScreen";
 import { clearCacheOnSignOut, queryClient } from "@/lib/query-client";
 import { supabase } from "@/lib/supabase";
 import { installKeyboardScrollGuard } from "@/lib/pwa/keyboard-scroll-guard";
@@ -37,7 +37,14 @@ function ThemedStatusBar() {
   return <StatusBar style={scheme === "dark" ? "light" : "dark"} />;
 }
 
+function hideNativeSplash() {
+  SplashScreen.setOptions({ fade: true, duration: 200 });
+  SplashScreen.hideAsync().catch(() => {});
+}
+
 export default function RootLayout() {
+  const [launchDone, setLaunchDone] = useState(false);
+  const finishLaunch = useCallback(() => setLaunchDone(true), []);
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -49,11 +56,11 @@ export default function RootLayout() {
     SpaceGrotesk_700Bold,
   });
 
+  // Safety net: the launch screen normally hides the native splash once it has painted.
   useEffect(() => {
-    if (fontsLoaded) {
-      SplashScreen.hideAsync().catch(() => {});
-    }
-  }, [fontsLoaded]);
+    const id = setTimeout(hideNativeSplash, 4000);
+    return () => clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     registerServiceWorker();
@@ -68,11 +75,14 @@ export default function RootLayout() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  // `null` aqui pintava uma tela branca no lugar do skeleton — invisível no
-  // nativo (escondida atrás da splash screen do SO), mas perceptível na web,
-  // onde o carregamento das Google Fonts pode levar um tempo visível. Os
-  // blocos do skeleton não têm texto, então não dependem de `fontsLoaded`.
-  return <ThemeProvider>{fontsLoaded ? <AppTree /> : <HomeSkeleton />}</ThemeProvider>;
+  return (
+    <ThemeProvider>
+      {fontsLoaded ? <AppTree /> : null}
+      {launchDone ? null : (
+        <LaunchScreen ready={fontsLoaded} onShown={hideNativeSplash} onDone={finishLaunch} />
+      )}
+    </ThemeProvider>
+  );
 }
 
 function AppTree() {

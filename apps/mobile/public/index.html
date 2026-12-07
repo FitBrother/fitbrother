@@ -97,12 +97,79 @@
         flex: 1;
       }
     </style>
+
+    <!-- Launch screen: pinta no primeiro paint, antes do bundle. Mesmo tema que o
+         ThemeProvider vai resolver (preferência salva > sistema) e mesma posição
+         do Brô de components/domain/LaunchScreen.tsx, que assume quando o React monta. -->
+    <script>
+      (function () {
+        try {
+          var pref = window.localStorage.getItem("fitbrother.theme");
+          var dark =
+            pref === "dark" ||
+            (pref !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.setAttribute("data-fb-theme", dark ? "dark" : "light");
+        } catch (e) {}
+      })();
+    </script>
+    <style id="fb-launch-style">
+      html { background-color: #f8fafc; }
+      html[data-fb-theme="dark"] { background-color: #000000; }
+      .fb-launch {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .fb-launch svg {
+        width: 128px;
+        height: auto;
+        animation: fb-bob 1.2s ease-in-out infinite alternate;
+      }
+      .fb-launch .fb-lid { opacity: 0; animation: fb-blink 3.8s infinite; }
+      @keyframes fb-bob { to { transform: translateY(-3px); } }
+      @keyframes fb-blink {
+        0%, 94% { opacity: 0; }
+        95%, 97% { opacity: 1; }
+        99%, 100% { opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .fb-launch svg, .fb-launch .fb-lid { animation: none; }
+      }
+    </style>
   </head>
 
   <body>
     <!-- Use static rendering with Expo Router to support running without JavaScript. -->
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <!-- The root element for your Expo app. -->
-    <div id="root"></div>
+        <div id="root">
+      <div class="fb-launch" role="progressbar" aria-label="Abrindo o Fitbrother">
+        <svg viewBox="-14 -16 148 132" aria-hidden="true">
+          <ellipse cx="17" cy="84" rx="6" ry="9" fill="#06D59F" />
+          <ellipse cx="103" cy="84" rx="6" ry="9" fill="#04A87E" />
+          <path d="M60 20C86 20 100 46 100 72C100 97 82 108 60 108C38 108 20 97 20 72C20 46 34 20 60 20Z" fill="#06D59F" />
+          <path d="M98 60C100 66 100 70 100 72C100 97 82 108 60 108C48 108 37 105 30 98C72 100 94 86 98 60Z" fill="#04A87E" />
+          <ellipse cx="42" cy="34" rx="9" ry="4.5" fill="#FFFFFF" opacity="0.35" transform="rotate(-28 42 34)" />
+          <path d="M23 50Q60 36 97 50L99 60Q60 46 21 60Z" fill="#FFFFFF" />
+          <path d="M22 55Q60 41 98 55" stroke="#E8506B" stroke-width="2.5" fill="none" />
+          <path d="M97 51l11-6-1 10zM98 56l9 8-11 0z" fill="#FFFFFF" />
+          <ellipse cx="47" cy="73" rx="7" ry="8" fill="#FFFFFF" />
+          <ellipse cx="73" cy="73" rx="7" ry="8" fill="#FFFFFF" />
+          <circle cx="48" cy="74" r="3.8" fill="#000000" />
+          <circle cx="74" cy="74" r="3.8" fill="#000000" />
+          <circle cx="49.5" cy="72.5" r="1.2" fill="#FFFFFF" />
+          <circle cx="75.5" cy="72.5" r="1.2" fill="#FFFFFF" />
+          <g class="fb-lid">
+            <ellipse cx="47" cy="73" rx="7.5" ry="8.5" fill="#06D59F" />
+            <ellipse cx="73" cy="73" rx="7.5" ry="8.5" fill="#06D59F" />
+            <path d="M41 74q6 4 12 0M67 74q6 4 12 0" stroke="#04100C" stroke-width="2.5" fill="none" stroke-linecap="round" />
+          </g>
+          <path d="M53 88Q60 95 67 88" stroke="#04100C" stroke-width="3" fill="none" stroke-linecap="round" />
+          <circle cx="37" cy="86" r="5" fill="#E8506B" opacity="0.45" />
+          <circle cx="83" cy="86" r="5" fill="#E8506B" opacity="0.45" />
+        </svg>
+      </div>
+    </div>
   </body>
 </html>
