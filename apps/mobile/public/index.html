@@ -117,16 +117,52 @@
       html[data-fb-theme="dark"] { background-color: #000000; }
       .fb-launch {
         flex: 1;
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
+        --fb-fg: #1e293b;
+        --fb-track: #e2e8f0;
       }
-      .fb-launch svg {
+      html[data-fb-theme="dark"] .fb-launch {
+        --fb-fg: #ededed;
+        --fb-track: #2a2a2a;
+      }
+      .fb-launch .fb-bro {
         width: 128px;
         height: auto;
         animation: fb-bob 1.2s ease-in-out infinite alternate;
       }
+      .fb-launch .fb-text {
+        position: absolute;
+        top: 50%;
+        margin-top: 81px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        font: 600 16px/24px Inter, system-ui, -apple-system, sans-serif;
+        color: var(--fb-fg);
+        white-space: nowrap;
+      }
+      .fb-launch .fb-label { animation: fb-glow 0.8s ease-in-out infinite alternate; }
+      .fb-launch .fb-bars { display: flex; gap: 6px; }
+      .fb-launch .fb-bars i {
+        display: block;
+        width: 24px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--fb-track);
+      }
+      .fb-launch .fb-bars i:first-child { background: #06d59f; }
+      .fb-launch .fb-logo {
+        position: absolute;
+        bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+        height: 24px;
+        width: auto;
+      }
       .fb-launch .fb-lid { opacity: 0; animation: fb-blink 3.8s infinite; }
+      @keyframes fb-glow { to { opacity: 0.55; } }
       @keyframes fb-bob { to { transform: translateY(-3px); } }
       @keyframes fb-blink {
         0%, 94% { opacity: 0; }
@@ -134,7 +170,7 @@
         99%, 100% { opacity: 0; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .fb-launch svg, .fb-launch .fb-lid { animation: none; }
+        .fb-launch .fb-bro, .fb-launch .fb-lid, .fb-launch .fb-label { animation: none; }
       }
     </style>
   </head>
@@ -145,7 +181,7 @@
     <!-- The root element for your Expo app. -->
         <div id="root">
       <div class="fb-launch" role="progressbar" aria-label="Abrindo o Fitbrother">
-        <svg viewBox="-14 -16 148 132" aria-hidden="true">
+        <svg class="fb-bro" viewBox="-14 -16 148 132" aria-hidden="true">
           <ellipse cx="17" cy="84" rx="6" ry="9" fill="#06D59F" />
           <ellipse cx="103" cy="84" rx="6" ry="9" fill="#04A87E" />
           <path d="M60 20C86 20 100 46 100 72C100 97 82 108 60 108C38 108 20 97 20 72C20 46 34 20 60 20Z" fill="#06D59F" />
@@ -168,7 +204,21 @@
           <path d="M53 88Q60 95 67 88" stroke="#04100C" stroke-width="3" fill="none" stroke-linecap="round" />
           <circle cx="37" cy="86" r="5" fill="#E8506B" opacity="0.45" />
           <circle cx="83" cy="86" r="5" fill="#E8506B" opacity="0.45" />
+          <g transform="translate(60 20) scale(0.84)">
+            <path d="M-46 36Q-50-10 0-10Q50-10 46 36" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round" />
+            <rect x="-58" y="26" width="18" height="28" rx="8" fill="#FFFFFF" />
+            <rect x="40" y="26" width="18" height="28" rx="8" fill="#FFFFFF" />
+            <rect x="-55" y="31" width="12" height="18" rx="5" fill="#E8506B" />
+            <rect x="43" y="31" width="12" height="18" rx="5" fill="#E8506B" />
+          </g>
+          <text x="104" y="24" fill="#06D59F" font-size="14">♪</text>
+          <text x="4" y="28" fill="#06D59F" font-size="12">♫</text>
         </svg>
+        <div class="fb-text">
+          <span class="fb-label">Abrindo o seu dia</span>
+          <div class="fb-bars"><i></i><i></i><i></i></div>
+        </div>
+        <img class="fb-logo" src="/brand/logo-horizontal-menta.png" alt="Fitbrother" />
       </div>
     </div>
   </body>
