@@ -27,13 +27,23 @@ describe("LaunchScreen", () => {
     expect(screen.getByText("Somando calorias e macros")).toBeTruthy();
   });
 
-  test("tells the root once it has laid out so the native splash can go", () => {
+  test("waits for the logo before telling the root it can reveal the screen", () => {
     const onShown = jest.fn();
     render(<LaunchScreen ready={false} onShown={onShown} onDone={jest.fn()} />);
-    const root = screen.getByLabelText("Abrindo o Fitbrother");
-    fireEvent(root, "layout");
-    fireEvent(root, "layout");
-    act(() => jest.runOnlyPendingTimers());
+    fireEvent(screen.getByLabelText("Abrindo o Fitbrother"), "layout");
+    act(() => jest.advanceTimersByTime(50));
+    expect(onShown).not.toHaveBeenCalled();
+    fireEvent(screen.getByLabelText("Fitbrother"), "load");
+    act(() => jest.advanceTimersByTime(50));
+    expect(onShown).toHaveBeenCalledTimes(1);
+  });
+
+  test("reveals anyway if the logo never loads", () => {
+    const onShown = jest.fn();
+    render(<LaunchScreen ready={false} onShown={onShown} onDone={jest.fn()} />);
+    fireEvent(screen.getByLabelText("Abrindo o Fitbrother"), "layout");
+    act(() => jest.advanceTimersByTime(700));
+    act(() => jest.advanceTimersByTime(50));
     expect(onShown).toHaveBeenCalledTimes(1);
   });
 

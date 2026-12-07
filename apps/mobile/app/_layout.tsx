@@ -21,6 +21,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LaunchHost } from "@/components/domain/LaunchHost";
 import { LaunchProvider } from "@/lib/launch/launch-context";
+import { removeWebLaunchSplash } from "@/lib/launch/web-splash";
 import { clearCacheOnSignOut, queryClient } from "@/lib/query-client";
 import { supabase } from "@/lib/supabase";
 import { installKeyboardScrollGuard } from "@/lib/pwa/keyboard-scroll-guard";
@@ -41,6 +42,7 @@ function ThemedStatusBar() {
 function hideNativeSplash() {
   SplashScreen.setOptions({ fade: true, duration: 200 });
   SplashScreen.hideAsync().catch(() => {});
+  removeWebLaunchSplash();
 }
 
 export default function RootLayout() {

@@ -14,7 +14,7 @@ Three layers, because the saved theme is only readable from JS:
 
 1. **Native splash** (`expo-splash-screen` plugin in `app.json`): static Brô, follows the system theme. `userInterfaceStyle` is `automatic` so iOS reports the dark system theme.
 2. **JS overlay** (`LaunchScreen`, `LaunchHost`): reads the saved preference through `ThemeProvider`, keeps Brô where the native image was, then animates. It opens complete (Brô with headphones, label, bars and the FitBrother logo at the bottom), with no staged reveal; the native image is the only part that shows Brô alone, since it cannot draw text or a bottom-aligned logo.
-3. **Web/PWA** (`public/index.html`): inline script reads `fitbrother.theme` before first paint and renders the same complete layout in HTML/CSS (logo from `public/brand/`). A forced reload (pull to refresh calls `window.location.reload()`) shows the same splash.
+3. **Web/PWA** (`public/index.html`): inline script reads `fitbrother.theme` before first paint and renders the same complete layout in HTML/CSS, with the logo inlined so it paints at once. It lives outside `#root` so React mounting never wipes it, and the overlay removes it once it has painted (after the logo loaded, or 600 ms at most). A forced reload (pull to refresh calls `window.location.reload()`) shows the same splash.
 
 ## Decision: when does the splash close
 
@@ -49,3 +49,9 @@ That removes the "skeleton, then another skeleton" flicker without lengthening t
 - Android 12+ may crop the splash image into the system circle; check on a device.
 - Not covered: app icon, PWA manifest `background_color`.
 - `bro.svg` must be kept in sync with `components/domain/bro/Bro.tsx`; `scripts/generate-splash-image.sh` rebuilds `bro-splash.png`.
+
+## Layout notes
+
+- Brô is centered by his body, not by his SVG box (the box leaves room for accessories, so the body sits 14 units low). `bro.svg`/`bro-splash.png` use a body-centered viewBox and `LaunchScreen`/the HTML splash shift the live Brô up by the same amount.
+- The overlay label uses the system font on purpose: the app fonts are still loading while it shows, and on web a not-yet-loaded font hides the text.
+- The overlay has an explicit `zIndex`/`elevation` so nothing from the app tree mounting underneath can paint above it.

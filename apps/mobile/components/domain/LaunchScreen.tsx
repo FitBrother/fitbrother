@@ -15,9 +15,12 @@ import { LAUNCH_STEP_MS, launchStage } from "@/lib/launch/launch-stage";
 /** Same width as the native splash image, so Brô doesn't jump when this takes over. */
 export const LAUNCH_BRO_SIZE = 128;
 const FADE_OUT_MS = 200;
-const BRO_HEIGHT = LAUNCH_BRO_SIZE * (132 / 148);
+// Brô's body sits 14 viewBox units below the center of his box (which leaves room for accessories).
+const BRO_BODY_OFFSET = 14 * (LAUNCH_BRO_SIZE / 148);
+const TEXT_TOP_OFFSET = 70;
 const LOGO_HEIGHT = 24;
 const LOGO_BOTTOM_GAP = 32;
+const LOGO_WAIT_MS = 600;
 
 interface LaunchScreenProps {
   ready: boolean;
@@ -31,6 +34,9 @@ export function LaunchScreen({ ready, onShown, onDone }: LaunchScreenProps) {
   const stage = launchStage(elapsed);
   const reduced = useReducedMotion();
   const shown = useRef(false);
+  const [laidOut, setLaidOut] = useState(false);
+  const [logoLoaded, setLogoLoaded] = useState(false);
+  const [logoWaitOver, setLogoWaitOver] = useState(false);
   const glow = useSharedValue(1);
   const opacity = useSharedValue(1);
 
@@ -40,6 +46,21 @@ export function LaunchScreen({ ready, onShown, onDone }: LaunchScreenProps) {
     const ids = checkpoints.map((at) => setTimeout(() => setElapsed(Date.now() - startedAt), at));
     return () => ids.forEach(clearTimeout);
   }, []);
+
+  useEffect(() => {
+    const id = setTimeout(() => setLogoWaitOver(true), LOGO_WAIT_MS);
+    return () => clearTimeout(id);
+  }, []);
+
+  // Reveal only once the logo is drawn, so nothing pops in after the native or HTML splash goes away.
+  useEffect(() => {
+    if (!laidOut || !(logoLoaded || logoWaitOver) || shown.current) return;
+    const id = requestAnimationFrame(() => {
+      shown.current = true;
+      onShown();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [laidOut, logoLoaded, logoWaitOver, onShown]);
 
   useEffect(() => {
     if (reduced) return;
@@ -58,24 +79,25 @@ export function LaunchScreen({ ready, onShown, onDone }: LaunchScreenProps) {
 
   return (
     <Animated.View
-      style={[StyleSheet.absoluteFill, containerStyle]}
+      style={[StyleSheet.absoluteFill, styles.top, containerStyle]}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel="Abrindo o Fitbrother"
-      onLayout={() => {
-        if (shown.current) return;
-        shown.current = true;
-        requestAnimationFrame(onShown);
-      }}
+      onLayout={() => setLaidOut(true)}
     >
       <View className="flex-1 items-center justify-center bg-neutral-50">
-        <Bro pose={stage.pose} size={LAUNCH_BRO_SIZE} />
+        <View style={{ transform: [{ translateY: -BRO_BODY_OFFSET }] }}>
+          <Bro pose={stage.pose} size={LAUNCH_BRO_SIZE} />
+        </View>
         <View
           className="absolute items-center gap-3"
-          style={{ top: "50%", marginTop: BRO_HEIGHT / 2 + 24 }}
+          style={{ top: "50%", marginTop: TEXT_TOP_OFFSET }}
         >
           <Animated.View style={glowStyle}>
-            <Text className="font-sans-semibold text-base text-neutral-800">{stage.label}</Text>
+            {/* System font on purpose: the app fonts are still loading while this shows. */}
+            <Text className="text-base text-neutral-800" style={{ fontWeight: "600" }}>
+              {stage.label}
+            </Text>
           </Animated.View>
           <View className="flex-row gap-1.5">
             {[0, 1, 2].map((i) => (
@@ -90,9 +112,13 @@ export function LaunchScreen({ ready, onShown, onDone }: LaunchScreenProps) {
           className="absolute items-center"
           style={{ bottom: LOGO_BOTTOM_GAP + (initialWindowMetrics?.insets.bottom ?? 0) }}
         >
-          <Logo height={LOGO_HEIGHT} />
+          <Logo height={LOGO_HEIGHT} onLoad={() => setLogoLoaded(true)} />
         </View>
       </View>
     </Animated.View>
   );
 }
+
+const styles = StyleSheet.create({
+  top: { zIndex: 9999, elevation: 9999 },
+});
