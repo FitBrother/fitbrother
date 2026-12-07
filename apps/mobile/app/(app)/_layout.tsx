@@ -10,6 +10,7 @@ import { useAuthSession } from "@/lib/hooks/useAuthSession";
 import { useAchievementsRealtime } from "@/lib/hooks/useAchievementsRealtime";
 import { useSubscription, useSubscriptionRealtime } from "@/lib/hooks/useSubscription";
 import { needsPaywall } from "@/lib/billing-gate";
+import { useLaunchHold } from "@/lib/launch/launch-context";
 import { registerForPushNotificationsAsync } from "@/lib/push";
 import { colors } from "@/lib/colors";
 import { TourProvider } from "@/lib/tour/tour-context";
@@ -44,7 +45,10 @@ function GuardedStack() {
     }
   }, [state.status]);
 
-  if (state.status === "loading" || subscription.isLoading) {
+  const resolvingProfile = state.status === "loading" || subscription.isLoading;
+  useLaunchHold(resolvingProfile);
+
+  if (resolvingProfile) {
     // Mesmo raciocínio do gate em app/index.tsx: usar o skeleton da Home (o
     // destino padrão desta stack) em vez de uma casca genérica, pra não
     // trocar de formato de skeleton assim que a Home montar.
