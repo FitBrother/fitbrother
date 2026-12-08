@@ -16,8 +16,8 @@ import { LAUNCH_STEP_MS, launchStage } from "@/lib/launch/launch-stage";
 /** Same width as the native splash image, so Brô doesn't jump when this takes over. */
 export const LAUNCH_BRO_SIZE = 128;
 const FADE_OUT_MS = 200;
-// Brô's body sits 14 viewBox units below the center of his box (which leaves room for accessories).
-const BRO_BODY_OFFSET = 14 * (LAUNCH_BRO_SIZE / 148);
+// Brô's body sits 4 viewBox units below the center of his box (which leaves room for accessories).
+const BRO_BODY_OFFSET = 4 * (LAUNCH_BRO_SIZE / 200);
 const TEXT_TOP_OFFSET = 70;
 const LOGO_HEIGHT = 24;
 const LOGO_BOTTOM_GAP = 32;
