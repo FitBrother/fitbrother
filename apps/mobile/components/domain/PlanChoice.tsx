@@ -5,6 +5,7 @@ import {
   PLAN_PRICES,
   TRIAL_DAYS,
   annualSavingsPercent,
+  withName,
   type BillingInterval,
 } from "@fitbrother/shared";
 import { Button } from "@/components/Button";
@@ -20,6 +21,8 @@ interface PlanChoiceProps {
   secondaryDisabled?: boolean;
   /** Falso para quem já assinou antes: o checkout não dá trial de novo, a UI não promete. */
   trialEligible?: boolean;
+  /** Brô calls the user by name when it is known; without it the line has no vocative. */
+  firstName?: string | null;
 }
 
 const NUM: { fontVariant: ["tabular-nums"] } = { fontVariant: ["tabular-nums"] };
@@ -32,8 +35,8 @@ const BENEFITS = [
 ];
 
 const BRO_LINE: Record<BillingInterval, string> = {
-  year: "Um ano inteiro comigo, brother?",
-  month: "Bora começar, brother!",
+  year: "Um ano inteiro comigo?",
+  month: "Bora começar!",
 };
 
 function brl(value: number): string {
@@ -119,6 +122,7 @@ export function PlanChoice({
   onSecondary,
   secondaryDisabled = false,
   trialEligible = true,
+  firstName = null,
 }: PlanChoiceProps) {
   // Anual pré-selecionado: é o plano que o paywall quer vender, e o desconto
   // só aparece como argumento se ele for o ponto de partida.
@@ -135,7 +139,9 @@ export function PlanChoice({
           <Bro pose={selected === "year" ? "crowned" : "celebrating"} size={136} />
         </View>
         <View className="-mt-3 rounded-full border border-neutral-200 bg-neutral-100 px-4 py-2">
-          <Text className="font-sans-semibold text-sm text-neutral-800">{BRO_LINE[selected]}</Text>
+          <Text className="font-sans-semibold text-sm text-neutral-800">
+            {withName(BRO_LINE[selected], firstName)}
+          </Text>
         </View>
       </View>
 

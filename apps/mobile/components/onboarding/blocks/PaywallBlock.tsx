@@ -5,12 +5,15 @@ import { PlanChoice } from "@/components/domain/PlanChoice";
 import { useBillingActions } from "@/lib/hooks/useBillingActions";
 import { useSubscription } from "@/lib/hooks/useSubscription";
 import type { OnboardingBlockProps } from "@/lib/onboarding/types";
+import { useOnboardingStore } from "@/lib/stores/onboardingStore";
+import { firstNameOf } from "@fitbrother/shared";
 
 export function PaywallBlock({ onNext }: OnboardingBlockProps) {
   const subscription = useSubscription();
   const { startCheckout, pending } = useBillingActions();
   const advanced = useRef(false);
   const isPro = subscription.data?.plan === "pro";
+  const firstName = firstNameOf(useOnboardingStore((s) => s.full_name));
 
   useEffect(() => {
     if (isPro && !advanced.current) {
@@ -34,6 +37,7 @@ export function PaywallBlock({ onNext }: OnboardingBlockProps) {
         onSubscribe={(interval) => void startCheckout(interval)}
         subtitle="Experimente tudo por 7 dias grátis e cancele quando quiser."
         trialEligible={subscription.data?.trial_eligible ?? true}
+        firstName={firstName}
       />
     </PaywallFrame>
   );

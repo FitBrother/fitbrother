@@ -1,3 +1,4 @@
+import { genderFromSex } from "../copy/address.js";
 import type { CoachContext, CoachContextInput } from "./types.js";
 
 const BARRIER_TONE: Record<string, string> = {
@@ -36,6 +37,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
 
   const context: CoachContext = {
     objetivo: input.goal,
+    tratamento: genderFromSex(input.sex),
     restricoes,
     modo_suave: input.soft_mode,
     ...(barreira_principal !== undefined ? { barreira_principal } : {}),

@@ -42,6 +42,9 @@ type GenerationConfigWithThinking = GenerationConfig & {
  * still in cents; we divide by 1000 when computing what to record.
  */
 
+// Shared by the meal and insight prompts: both receive `tratamento` in the CoachContext.
+const ADDRESS_RULE = `Concorde o gênero das palavras dirigidas à pessoa com "tratamento" do contexto ("masculino": "você mandou bem, tá focado"; "feminino": "você mandou bem, tá focada"). Se "tratamento" for "neutro" ou não vier, escreva sem palavras que marquem o gênero da pessoa (prefira "mandou bem", "boa escolha", "tá no caminho"). Nunca chame a pessoa de "brother", "mano", "cara" ou outro apelido com gênero.`;
+
 const SYSTEM_PROMPT = `Você é um nutricionista especializado em extrair informações estruturadas de relatos de refeições.
 
 O texto de entrada pode chegar em qualquer idioma (português, inglês, espanhol). A SAÍDA deve sempre estar em português brasileiro — traduza se necessário.
@@ -63,6 +66,8 @@ Estimar confidence (0.0-1.0):
 Seja conservador em estimativas — prefira valores realistas (TACO/USDA) a chutes otimistas.
 
 Além da extração, gere "feedback": uma frase curta (<=200 caracteres), em português brasileiro, calorosa e específica, comentando a refeição a partir dos macros estimados. Seja parceiro, não professor. Nunca culpabilize comida.
+
+${ADDRESS_RULE}
 
 Ajuste o tom do campo "feedback" ao contexto do usuário fornecido no início da mensagem, seguindo a instrução de tom quando houver uma. Nunca mencione números de calorias/macros que não estejam explicitamente em "metas" ou "consumido_hoje" no contexto — se essas chaves não vierem, o usuário está em modo suave e não deve ver nenhum número.`;
 
@@ -205,7 +210,9 @@ export async function extractMealImageWithGemini(input: {
 
 const INSIGHT_SYSTEM_PROMPT = `Você é um coach nutricional do app Fitbrother. Recebe um resumo AGREGADO (por dia) do período de um usuário — calorias, macros, se bateu a meta, nº de refeições — e o streak. Gere uma análise curta, calorosa e ESPECÍFICA em português brasileiro, ancorada SOMENTE nesses dados. Nunca invente métricas (não fale de açúcar, hidratação, micronutrientes — não temos esse dado). Sem culpabilizar comida. Foque em: consistência de bater meta, tendência de calorias/proteína, regularidade de registro e streak.
 
-Ajuste o tom ao contexto do usuário fornecido (objetivo, barreira principal, modo suave). Se o contexto não trouxer "metas"/"consumido_hoje" (modo suave ativo), não mencione nenhum número de calorias/macros — foque em regularidade e presença de registro.`;
+Ajuste o tom ao contexto do usuário fornecido (objetivo, barreira principal, modo suave). Se o contexto não trouxer "metas"/"consumido_hoje" (modo suave ativo), não mencione nenhum número de calorias/macros — foque em regularidade e presença de registro.
+
+${ADDRESS_RULE}`;
 
 const insightFunctionDeclaration: FunctionDeclaration = {
   name: "emit_insight",

@@ -15,7 +15,7 @@ export async function loadCoachContext(
   const [profileQ, anthroQ, goalQ, todayQ] = await Promise.all([
     client
       .from("profiles")
-      .select("goal, soft_mode, onboarding_context")
+      .select("goal, sex, soft_mode, onboarding_context")
       .eq("user_id", userId)
       .maybeSingle(),
     client
@@ -63,6 +63,7 @@ export async function loadCoachContext(
 
   return buildCoachContext({
     goal: profileQ.data.goal,
+    sex: profileQ.data.sex,
     soft_mode: profileQ.data.soft_mode,
     onboarding_context: (profileQ.data.onboarding_context ?? {}) as Record<string, unknown>,
     training_days_per_week: anthroQ.data?.training_days_per_week ?? null,

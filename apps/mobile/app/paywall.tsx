@@ -1,4 +1,6 @@
 import { Redirect, useRouter } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
+import { firstNameOf } from "@fitbrother/shared";
 import { useEffect } from "react";
 import { PaywallFrame } from "@/components/domain/PaywallFrame";
 import { PaywallSkeleton } from "@/components/domain/PaywallSkeleton";
@@ -22,6 +24,19 @@ export default function PaywallScreen() {
   useSubscriptionRealtime(userId);
   const isPro = subscription.data?.plan === "pro";
   const trialEligible = subscription.data?.trial_eligible ?? true;
+  // The paywall lives outside (app), so it has no ProfileProvider to read the name from.
+  const firstName = useQuery({
+    queryKey: ["paywall", "first-name", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("user_id", userId!)
+        .maybeSingle();
+      return firstNameOf(data?.full_name);
+    },
+  }).data;
 
   useEffect(() => {
     if (isPro) router.replace("/(app)");
@@ -51,6 +66,7 @@ export default function PaywallScreen() {
         secondaryDisabled={pending}
         onSecondary={() => void supabase.auth.signOut()}
         trialEligible={trialEligible}
+        firstName={firstName}
       />
     </PaywallFrame>
   );

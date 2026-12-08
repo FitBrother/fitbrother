@@ -68,11 +68,20 @@ describe("PlanChoice", () => {
       <PlanChoice pending={false} onSubscribe={jest.fn()} />,
     );
     expect(getByTestId("bro-accessory-crowned")).toBeTruthy();
-    expect(getByText("Um ano inteiro comigo, brother?")).toBeTruthy();
+    expect(getByText("Um ano inteiro comigo?")).toBeTruthy();
     fireEvent.press(getByLabelText(/Plano mensal/));
     expect(queryByTestId("bro-accessory-crowned")).toBeNull();
     expect(getByTestId("bro-accessory-celebrating")).toBeTruthy();
-    expect(getByText("Bora começar, brother!")).toBeTruthy();
+    expect(getByText("Bora começar!")).toBeTruthy();
+  });
+
+  test("o Brô chama pelo primeiro nome quando sabe", () => {
+    const { getByText, getByLabelText } = render(
+      <PlanChoice pending={false} onSubscribe={jest.fn()} firstName="Ana" />,
+    );
+    expect(getByText("Um ano inteiro comigo, Ana?")).toBeTruthy();
+    fireEvent.press(getByLabelText(/Plano mensal/));
+    expect(getByText("Bora começar, Ana!")).toBeTruthy();
   });
 
   test("CTA fica ocupado e não assina de novo enquanto o checkout abre", () => {

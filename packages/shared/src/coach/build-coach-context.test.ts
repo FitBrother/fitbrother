@@ -4,6 +4,7 @@ import type { CoachContextInput } from "./types.js";
 
 const BASE_INPUT: CoachContextInput = {
   goal: "lose",
+  sex: "female",
   soft_mode: false,
   current_goals: { kcal: 1850, protein_g: 140, carbs_g: 180, fat_g: 55 },
   onboarding_context: {},
@@ -13,6 +14,13 @@ const BASE_INPUT: CoachContextInput = {
 };
 
 describe("buildCoachContext", () => {
+  it("passa o tratamento pelo sexo do perfil, neutro quando não é masculino/feminino", () => {
+    expect(buildCoachContext(BASE_INPUT).tratamento).toBe("feminino");
+    expect(buildCoachContext({ ...BASE_INPUT, sex: "male" }).tratamento).toBe("masculino");
+    expect(buildCoachContext({ ...BASE_INPUT, sex: "other" }).tratamento).toBe("neutro");
+    expect(buildCoachContext({ ...BASE_INPUT, sex: null }).tratamento).toBe("neutro");
+  });
+
   it("omite metas e consumido_hoje quando soft_mode é true", () => {
     const ctx = buildCoachContext({ ...BASE_INPUT, soft_mode: true });
     expect(ctx.modo_suave).toBe(true);
