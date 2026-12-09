@@ -163,6 +163,7 @@ ${html}
       <p>
         <a href="/">Início</a> &middot;
         <a href="/termos">Termos</a> &middot;
+        <a href="/assinatura-e-reembolso">Assinatura e reembolso</a> &middot;
         <a href="/privacidade">Privacidade</a> &middot;
         <a href="/exclusao-de-dados">Exclusão de dados</a> &middot;
         <a href="/aviso-de-saude">Saúde e IA</a> &middot;

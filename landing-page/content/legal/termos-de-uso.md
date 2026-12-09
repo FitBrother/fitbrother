@@ -87,13 +87,11 @@ Como os dados são enviados a esses provedores está descrito na [Política de P
 
 ## 8. Preço
 
-O FitBrother é **gratuito no momento**.
+O FitBrother é oferecido mediante **assinatura paga**, mensal ou anual, com renovação automática até o cancelamento. [PREENCHER: período de teste gratuito, se houver.]
 
-Podemos introduzir planos pagos no futuro. Se isso acontecer:
-
-- Avisaremos com antecedência razoável.
-- Funcionalidades já usadas gratuitamente não passarão a ser cobradas sem aviso prévio e sem a sua concordância expressa.
-- Condições de cobrança, renovação e cancelamento serão apresentadas antes de qualquer pagamento.
+- Preços, renovação, cancelamento, direito de arrependimento e reembolso estão descritos em [Assinatura, cancelamento e reembolso](/assinatura-e-reembolso), que integra estes Termos.
+- Os pagamentos são processados pela Stripe.
+- Mudanças de preço serão avisadas com antecedência antes da próxima renovação, e você pode cancelar antes dela.
 
 ## 9. Disponibilidade
 
@@ -135,7 +133,7 @@ Fica eleito o foro do seu domicílio para dirimir controvérsias, conforme o dir
 
 - Se alguma cláusula for considerada inválida, as demais permanecem em vigor.
 - Nossa tolerância com eventual descumprimento não significa renúncia a direitos.
-- A [Política de Privacidade](/privacidade), o [Aviso sobre Saúde e IA](/aviso-de-saude), a [Política de Cookies](/cookies) e a página de [Exclusão de dados](/exclusao-de-dados) integram estes Termos.
+- A [Política de Privacidade](/privacidade), [Assinatura, cancelamento e reembolso](/assinatura-e-reembolso), o [Aviso sobre Saúde e IA](/aviso-de-saude), a [Política de Cookies](/cookies) e a página de [Exclusão de dados](/exclusao-de-dados) integram estes Termos.
 
 ## 16. Contato
 

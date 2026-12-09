@@ -23,6 +23,14 @@ const faqs = [
     a: 'Ainda não — está em desenvolvimento. Por enquanto você registra por voz, texto ou foto direto no app, inclusive pelo navegador.',
   },
   {
+    q: 'Quanto custa?',
+    a: 'O FitBrother é uma assinatura: R$ [PREENCHER: valor] por mês ou R$ [PREENCHER: valor] por ano, com renovação automática. [PREENCHER: período de teste grátis, se houver.] Detalhes em Assinatura e reembolso.',
+  },
+  {
+    q: 'Como cancelo a assinatura?',
+    a: 'Direto no app, em Perfil → Assinatura, a qualquer momento. Você também tem 7 dias de arrependimento após contratar, com reembolso integral. Veja a página Assinatura e reembolso.',
+  },
+  {
     q: 'Meus dados são meus?',
     a: 'São. Você pode exportar tudo ou apagar a conta inteira direto nas configurações, a qualquer momento.',
   },
