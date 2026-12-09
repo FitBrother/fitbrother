@@ -27,7 +27,7 @@ O texto completo abaixo é o que vale juridicamente.
 
 O FitBrother é operado por:
 
-**Pedro de Oliveira Britto**
+**Juan Pablo Santana Macedo**
 Contato e encarregado pelo tratamento de dados: **pedro@fitbrother.app**
 
 O controlador é quem decide como e por que seus dados pessoais são tratados, nos termos do art. 5º, VI da Lei nº 13.709/2018 (Lei Geral de Proteção de Dados — LGPD). Para qualquer assunto relacionado a esta política, incluindo o exercício dos seus direitos, escreva para o e-mail acima.
@@ -255,7 +255,7 @@ O histórico de versões está disponível no repositório público do projeto.
 
 ## 16. Contato
 
-**Pedro de Oliveira Britto**
+**Juan Pablo Santana Macedo**
 Encarregado pelo tratamento de dados pessoais
 **pedro@fitbrother.app**
 

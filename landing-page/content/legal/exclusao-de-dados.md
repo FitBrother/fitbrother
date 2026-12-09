@@ -9,7 +9,7 @@ version: v1.0
 
 **Vigente desde:** 31 de agosto de 2026
 
-Esta página explica como solicitar a exclusão da sua conta no aplicativo **FitBrother**, desenvolvido por **Pedro de Oliveira Britto**, e o que acontece com seus dados depois disso.
+Esta página explica como solicitar a exclusão da sua conta no aplicativo **FitBrother**, desenvolvido por **Juan Pablo Santana Macedo**, e o que acontece com seus dados depois disso.
 
 ## Excluir pelo aplicativo
 
@@ -93,7 +93,7 @@ Você não precisa de tudo ou nada:
 
 ## Dúvidas
 
-**Pedro de Oliveira Britto**
+**Juan Pablo Santana Macedo**
 **pedro@fitbrother.app**
 
 Seus direitos completos sobre seus dados estão descritos na [Política de Privacidade](/privacidade).

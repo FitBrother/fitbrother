@@ -80,4 +80,4 @@ O FitBrother não atende emergências. Em caso de urgência médica, ligue **192
 
 ## Contato
 
-**Pedro de Oliveira Britto** — **pedro@fitbrother.app**
+**Juan Pablo Santana Macedo** — **pedro@fitbrother.app**

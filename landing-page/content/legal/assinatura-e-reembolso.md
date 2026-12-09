@@ -11,14 +11,14 @@ version: v1.0
 
 **Vigente desde:** [PREENCHER: data de publicação]
 
-Esta página explica como funciona a assinatura paga do **FitBrother**, operado por **Pedro de Oliveira Britto** [CONFIRMAR: nome do titular, que deve coincidir com a conta de pagamento], contato **pedro@fitbrother.app**. Ela integra os [Termos de Uso](/termos).
+Esta página explica como funciona a assinatura paga do **FitBrother**, operado por **Juan Pablo Santana Macedo**, contato **pedro@fitbrother.app**. Ela integra os [Termos de Uso](/termos).
 
 ## 1. Planos e preços
 
 | Plano | Preço | Cobrança |
 |---|---|---|
-| Mensal | R$ [PREENCHER: valor] | A cada mês |
-| Anual | R$ [PREENCHER: valor] | A cada 12 meses |
+| Mensal | R$ 30,00 | A cada mês |
+| Anual | R$ 200,00 | A cada 12 meses |
 
 Os preços são em reais (BRL) e o valor total é mostrado antes de você confirmar a assinatura.
 
@@ -76,4 +76,4 @@ Se o preço mudar, avisaremos com pelo menos [PREENCHER: antecedência, em dias]
 
 ## 10. Contato
 
-**Pedro de Oliveira Britto** — **pedro@fitbrother.app**
+**Juan Pablo Santana Macedo** — **pedro@fitbrother.app**

@@ -73,6 +73,6 @@ Esta política é atualizada sempre que a realidade técnica mudar. A data de vi
 
 ## Contato
 
-**Pedro de Oliveira Britto** — **pedro@fitbrother.app**
+**Juan Pablo Santana Macedo** — **pedro@fitbrother.app**
 
 Veja também a [Política de Privacidade](/privacidade).

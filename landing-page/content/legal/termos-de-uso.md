@@ -14,7 +14,7 @@ Estes Termos regem o uso do FitBrother. Ao criar uma conta, você concorda com e
 
 ## 1. Quem oferece o serviço
 
-O FitBrother é operado por **Pedro de Oliveira Britto**, contato **pedro@fitbrother.app**.
+O FitBrother é operado por **Juan Pablo Santana Macedo**, contato **pedro@fitbrother.app**.
 
 Ao longo do texto, "nós" se refere ao operador, e "você" à pessoa que usa o app.
 
@@ -137,4 +137,4 @@ Fica eleito o foro do seu domicílio para dirimir controvérsias, conforme o dir
 
 ## 16. Contato
 
-**Pedro de Oliveira Britto** — **pedro@fitbrother.app**
+**Juan Pablo Santana Macedo** — **pedro@fitbrother.app**
