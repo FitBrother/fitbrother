@@ -9,7 +9,7 @@ version: v1.0
 
 **Vigente desde:** 31 de agosto de 2026
 
-Esta página explica como solicitar a exclusão da sua conta no aplicativo **FitBrother**, desenvolvido por **Pedro de Oliveira Britto**, e o que acontece com seus dados depois disso.
+Esta página explica como solicitar a exclusão da sua conta no aplicativo **FitBrother**, desenvolvido por **Juan Pablo Santana Macedo**, e o que acontece com seus dados depois disso.
 
 ## Excluir pelo aplicativo
 
@@ -21,7 +21,7 @@ O caminho mais rápido, disponível a qualquer momento e sem precisar falar com 
 4. Toque em **Excluir minha conta**
 5. Confirme
 
-Pronto. Não há etapa prévia obrigatória: você **não** precisa cancelar assinatura, quitar pendência nem entrar em contato antes. O app é gratuito e não há cobrança a encerrar.
+Pronto. Não há etapa prévia obrigatória: você **não** precisa cancelar a assinatura, quitar pendência nem entrar em contato antes. Excluir a conta cancela a assinatura ativa, e nenhuma nova cobrança é feita. Pedidos de reembolso seguem [Assinatura, cancelamento e reembolso](/assinatura-e-reembolso).
 
 > **Antes de excluir, considere exportar seus dados.** Em *Perfil → Privacidade → Exportar meus dados* você baixa todo o seu histórico em formato legível por máquina. Após a exclusão definitiva, não há como recuperar.
 
@@ -93,7 +93,7 @@ Você não precisa de tudo ou nada:
 
 ## Dúvidas
 
-**Pedro de Oliveira Britto**
+**Juan Pablo Santana Macedo**
 **pedro@fitbrother.app**
 
 Seus direitos completos sobre seus dados estão descritos na [Política de Privacidade](/privacidade).

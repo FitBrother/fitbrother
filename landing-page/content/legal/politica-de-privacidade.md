@@ -1,14 +1,14 @@
 ---
 title: Política de Privacidade
 slug: privacidade
-updated: 2026-08-31
-version: v1.0
+updated: 2026-12-08
+version: v1.1
 ---
 
 # Política de Privacidade
 
-**Vigente desde:** 31 de agosto de 2026
-**Versão:** v1.0
+**Vigente desde:** 8 de dezembro de 2026
+**Versão:** v1.1
 
 ## Em resumo
 
@@ -27,7 +27,7 @@ O texto completo abaixo é o que vale juridicamente.
 
 O FitBrother é operado por:
 
-**Pedro de Oliveira Britto**
+**Juan Pablo Santana Macedo**
 Contato e encarregado pelo tratamento de dados: **pedro@fitbrother.app**
 
 O controlador é quem decide como e por que seus dados pessoais são tratados, nos termos do art. 5º, VI da Lei nº 13.709/2018 (Lei Geral de Proteção de Dados — LGPD). Para qualquer assunto relacionado a esta política, incluindo o exercício dos seus direitos, escreva para o e-mail acima.
@@ -88,7 +88,14 @@ Coletamos esses dados por uma razão específica: eles alteram o cálculo das su
 - Publicações, curtidas, comentários e quem você segue
 - Contatos vinculados, se você optar por conectar sua agenda
 
-### 3.5 Dados técnicos
+### 3.5 Dados de assinatura e pagamento
+
+- Identificador de cliente e de assinatura na Stripe, plano, status e datas de vigência
+- Um identificador irreversível (fingerprint) do cartão usado, apenas para limitar o teste gratuito a um por cartão
+
+O número do cartão é informado diretamente à Stripe e não é armazenado por nós.
+
+### 3.6 Dados técnicos
 
 - Identificadores de dispositivo para envio de notificações
 - Registros de erro e falha, para diagnóstico
@@ -102,6 +109,8 @@ Coletamos esses dados por uma razão específica: eles alteram o cálculo das su
 | Calcular estimativas nutricionais | Dados de saúde e corpo | **Consentimento específico** — art. 11, I |
 | Interpretar registros de refeição | Texto, áudio, alimentação | Execução de contrato — art. 7º, V |
 | Funcionalidades sociais e gamificação | Uso, social | Execução de contrato — art. 7º, V |
+| Cobrar e gerenciar a assinatura | Assinatura e pagamento | Execução de contrato — art. 7º, V |
+| Limitar o teste gratuito a um por cartão | Identificador do cartão (fingerprint) | Legítimo interesse, prevenção a fraude — art. 7º, IX |
 | Enviar notificações do serviço | Identificador de dispositivo | Execução de contrato — art. 7º, V |
 | Comunicação promocional | E-mail, telefone | Consentimento revogável — art. 7º, I |
 | Segurança, prevenção a fraude e diagnóstico | Técnicos, auditoria | Legítimo interesse — art. 7º, IX |
@@ -146,6 +155,7 @@ Não vendemos, alugamos nem cedemos seus dados. Compartilhamos apenas com presta
 | Supabase | Banco de dados, autenticação e armazenamento | Exterior |
 | OpenAI | Transcrição de áudio | Exterior |
 | Google | Extração nutricional (Gemini) e login com Google | Exterior |
+| Stripe | Processamento de pagamentos e assinaturas | Exterior |
 | Meta | WhatsApp Cloud API | Exterior |
 | Sentry | Monitoramento de erros | Exterior |
 | Expo, Apple e Google | Entrega de notificações push | Exterior |
@@ -167,6 +177,8 @@ Exigimos que esses prestadores mantenham medidas de segurança compatíveis e tr
 | Registros de refeição e histórico | Enquanto a conta existir |
 | Histórico corporal e de metas | Enquanto a conta existir, em formato append-only |
 | Conta excluída a pedido | **30 dias** até a eliminação definitiva |
+| Identificador do cartão usado no teste gratuito | Mantido após a exclusão da conta, sem vínculo com você, para impedir novo teste com o mesmo cartão |
+| Dados fiscais e de cobrança | Pelo prazo exigido em lei |
 | Registros de auditoria | Após a exclusão, mantemos traço operacional mínimo, sem vínculo com você |
 | Dados sob obrigação legal | Pelo prazo exigido em lei |
 
@@ -243,7 +255,7 @@ O histórico de versões está disponível no repositório público do projeto.
 
 ## 16. Contato
 
-**Pedro de Oliveira Britto**
+**Juan Pablo Santana Macedo**
 Encarregado pelo tratamento de dados pessoais
 **pedro@fitbrother.app**
 

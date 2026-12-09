@@ -93,6 +93,11 @@ const Footer = () => {
                 </a>
               </li>
               <li>
+                <a href="/assinatura-e-reembolso" className="footer__link">
+                  Assinatura e reembolso
+                </a>
+              </li>
+              <li>
                 <a href="/privacidade" className="footer__link">
                   Privacidade
                 </a>

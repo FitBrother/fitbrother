@@ -1,20 +1,20 @@
 ---
 title: Termos de Uso
 slug: termos
-updated: 2026-08-31
-version: v1.0
+updated: 2026-12-08
+version: v1.1
 ---
 
 # Termos de Uso
 
-**Vigente desde:** 31 de agosto de 2026
-**Versão:** v1.0
+**Vigente desde:** 8 de dezembro de 2026
+**Versão:** v1.1
 
 Estes Termos regem o uso do FitBrother. Ao criar uma conta, você concorda com eles. Se não concordar, não use o serviço.
 
 ## 1. Quem oferece o serviço
 
-O FitBrother é operado por **Pedro de Oliveira Britto**, contato **pedro@fitbrother.app**.
+O FitBrother é operado por **Juan Pablo Santana Macedo**, contato **pedro@fitbrother.app**.
 
 Ao longo do texto, "nós" se refere ao operador, e "você" à pessoa que usa o app.
 
@@ -87,13 +87,11 @@ Como os dados são enviados a esses provedores está descrito na [Política de P
 
 ## 8. Preço
 
-O FitBrother é **gratuito no momento**.
+O FitBrother é oferecido mediante **assinatura paga**, mensal ou anual, com renovação automática até o cancelamento. Novos assinantes têm 7 dias de teste gratuito.
 
-Podemos introduzir planos pagos no futuro. Se isso acontecer:
-
-- Avisaremos com antecedência razoável.
-- Funcionalidades já usadas gratuitamente não passarão a ser cobradas sem aviso prévio e sem a sua concordância expressa.
-- Condições de cobrança, renovação e cancelamento serão apresentadas antes de qualquer pagamento.
+- Preços, renovação, cancelamento, direito de arrependimento e reembolso estão descritos em [Assinatura, cancelamento e reembolso](/assinatura-e-reembolso), que integra estes Termos.
+- Os pagamentos são processados pela Stripe.
+- Mudanças de preço serão avisadas com antecedência antes da próxima renovação, e você pode cancelar antes dela.
 
 ## 9. Disponibilidade
 
@@ -135,8 +133,8 @@ Fica eleito o foro do seu domicílio para dirimir controvérsias, conforme o dir
 
 - Se alguma cláusula for considerada inválida, as demais permanecem em vigor.
 - Nossa tolerância com eventual descumprimento não significa renúncia a direitos.
-- A [Política de Privacidade](/privacidade), o [Aviso sobre Saúde e IA](/aviso-de-saude), a [Política de Cookies](/cookies) e a página de [Exclusão de dados](/exclusao-de-dados) integram estes Termos.
+- A [Política de Privacidade](/privacidade), [Assinatura, cancelamento e reembolso](/assinatura-e-reembolso), o [Aviso sobre Saúde e IA](/aviso-de-saude), a [Política de Cookies](/cookies) e a página de [Exclusão de dados](/exclusao-de-dados) integram estes Termos.
 
 ## 16. Contato
 
-**Pedro de Oliveira Britto** — **pedro@fitbrother.app**
+**Juan Pablo Santana Macedo** — **pedro@fitbrother.app**
