@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as Linking from "expo-linking";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { Check } from "lucide-react-native";
 import {
@@ -10,6 +11,7 @@ import {
 } from "@fitbrother/shared";
 import { Button } from "@/components/Button";
 import { Bro } from "@/components/domain/bro/Bro";
+import { legalUrls } from "@/lib/legal";
 import { darkPalette as dark } from "@/lib/theme/palette";
 
 interface PlanChoiceProps {
@@ -174,6 +176,19 @@ export function PlanChoice({
           accessibilityLabel={`${ctaLabel} no plano ${selected === "year" ? "anual" : "mensal"}`}
         />
         <Text className="text-center font-sans text-xs text-neutral-500">{reassurance}</Text>
+        {legalUrls.subscriptionUrl ? (
+          <Pressable
+            onPress={() => void Linking.openURL(legalUrls.subscriptionUrl as string)}
+            accessibilityRole="link"
+            accessibilityLabel="Ler sobre assinatura, cancelamento e reembolso"
+            hitSlop={8}
+            className="min-h-[44px] items-center justify-center"
+          >
+            <Text className="font-sans-medium text-xs text-neutral-500 underline">
+              Assinatura, cancelamento e reembolso
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <View className="gap-3 rounded-3xl bg-surface p-5">

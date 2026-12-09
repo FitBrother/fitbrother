@@ -4,7 +4,7 @@
 
 /** Version of the terms / privacy / AI-processing policy the user is consenting
     to. Logged into `consent_log.policy_version`. Bump on every legal change. */
-export const POLICY_VERSION = "v1.0";
+export const POLICY_VERSION = "v1.1";
 
 /** Fetch timeout for backend calls — keeps the UI from hanging forever on a
     silent network drop. */
