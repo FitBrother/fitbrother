@@ -42,6 +42,10 @@ If the longer splash feels worse than skeletons, hold only through the blocking 
 
 That removes the "skeleton, then another skeleton" flicker without lengthening the splash on slow data. Dropping every hold goes back to closing as soon as fonts load.
 
+## Who sees it
+
+Only a returning user: the launch screen needs a saved session token. Without one (first visit, signed out) the web HTML splash is hidden by the head script via `data-fb-session="none"`, the React overlay is not mounted, and the native splash is released as soon as fonts are loaded. The native splash itself cannot be conditional (the OS draws it before any JS runs). Web looks for any `sb-*-auth-token` key in localStorage; native reads `AUTH_STORAGE_KEY` from SecureStore.
+
 ## Known limits
 
 - Native splash needs a new native build (`expo prebuild` or an EAS build); `ios/` is gitignored.

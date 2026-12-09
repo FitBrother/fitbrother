@@ -7,6 +7,9 @@ import { supabaseLocalUrl } from "@/lib/dev-host";
 const url = supabaseLocalUrl();
 const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
+// Same value supabase-js derives by default; explicit so the launch screen can look the session up.
+export const AUTH_STORAGE_KEY = `sb-${new URL(url).hostname.split(".")[0]}-auth-token`;
+
 if (!anonKey) {
   console.warn(
     "[supabase] EXPO_PUBLIC_SUPABASE_ANON_KEY missing — auth and realtime will not work.",
@@ -38,6 +41,7 @@ const WebStorageAdapter = {
 
 export const supabase = createClient(url, anonKey, {
   auth: {
+    storageKey: AUTH_STORAGE_KEY,
     storage: Platform.OS === "web" ? WebStorageAdapter : ExpoSecureStorageAdapter,
     autoRefreshToken: true,
     persistSession: true,
