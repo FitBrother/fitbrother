@@ -8,7 +8,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
-import { colors } from "@/lib/colors";
+import { usePalette } from "@/lib/theme/palette-scope";
 
 import type { DimensionValue, ViewStyle } from "react-native";
 
@@ -39,6 +39,9 @@ export function SkeletonBlock({
 }) {
   const progress = useSharedValue(0);
   const reduced = useReducedMotion();
+  const palette = usePalette();
+  const base = palette.neutral[100];
+  const peak = palette.neutral[200];
 
   useEffect(() => {
     if (reduced) return;
@@ -46,9 +49,7 @@ export function SkeletonBlock({
   }, [progress, reduced]);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    backgroundColor: reduced
-      ? colors.neutral[100]
-      : interpolateColor(progress.value, [0, 1], [colors.neutral[100], colors.neutral[200]]),
+    backgroundColor: reduced ? base : interpolateColor(progress.value, [0, 1], [base, peak]),
   }));
 
   return (
@@ -61,11 +62,7 @@ export function SkeletonBlock({
       // transparente — deixava o que estivesse atrás (ex.: o `bg-primary-100`
       // do Avatar) aparecer por um instante antes do cinza "vestir" o
       // skeleton.
-      style={[
-        { width, height, borderRadius: radius, backgroundColor: colors.neutral[100] },
-        animatedStyle,
-        style,
-      ]}
+      style={[{ width, height, borderRadius: radius, backgroundColor: base }, animatedStyle, style]}
     />
   );
 }

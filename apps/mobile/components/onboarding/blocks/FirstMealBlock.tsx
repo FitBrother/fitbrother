@@ -11,6 +11,7 @@ import { supabase } from "@/lib/supabase";
 import { useOnboardingStore } from "@/lib/stores/onboardingStore";
 import { nutritionalToday } from "@/lib/time/nutritional-day";
 import type { OnboardingBlockProps } from "@/lib/onboarding/types";
+import { useConfirmMealSheet } from "@/lib/confirm-meal/confirm-meal-context";
 
 export function FirstMealBlock({ chapter }: OnboardingBlockProps) {
   const [processing, setProcessing] = useState(false);
@@ -20,23 +21,25 @@ export function FirstMealBlock({ chapter }: OnboardingBlockProps) {
   const day_start_hour = useOnboardingStore((s) => s.day_start_hour);
   const locale = useOnboardingStore((s) => s.locale);
   const reset = useOnboardingStore((s) => s.reset);
+  const sheet = useConfirmMealSheet();
   const day = nutritionalToday({ timezone, day_start_hour });
 
-  function finish() {
+  function finish(mealId?: string) {
     reset();
     router.replace("/(app)" as never);
+    if (mealId) sheet.open(mealId);
   }
 
   async function handleSend(text: string) {
     setProcessing(true);
     try {
-      await createText.mutateAsync({
+      const result = await createText.mutateAsync({
         client_meal_id: newClientMealId(),
         text,
         locale,
         day,
       });
-      finish();
+      finish(result.meal.id);
     } finally {
       setProcessing(false);
     }
@@ -60,14 +63,14 @@ export function FirstMealBlock({ chapter }: OnboardingBlockProps) {
         fileUri: params.fileUri,
         ext: params.ext,
       });
-      await createAudio.mutateAsync({
+      const result = await createAudio.mutateAsync({
         client_meal_id: clientMealId,
         audio_path: path,
         duration_s: Math.max(1, Math.round(params.durationMs / 1000)),
         locale,
         day,
       });
-      finish();
+      finish(result.meal.id);
     } finally {
       setProcessing(false);
     }
@@ -79,7 +82,7 @@ export function FirstMealBlock({ chapter }: OnboardingBlockProps) {
       title="Vamos registrar sua primeira refeição"
       subtitle="Texto ou áudio — do jeito que for mais fácil agora."
       showNav={false}
-      onSkip={finish}
+      onSkip={() => finish()}
     >
       <View className="flex-1 justify-end">
         <MealComposer onSend={handleSend} onAudioReady={handleAudioReady} processing={processing} />

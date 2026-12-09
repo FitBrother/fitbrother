@@ -10,9 +10,9 @@ const NUM: { fontVariant: ["tabular-nums"] } = { fontVariant: ["tabular-nums"] }
  * ficaria mais bonita e impediria comparar dois posts de relance.
  */
 const MACROS = [
-  { key: "protein", label: "proteína", short: "P", fill: colors.protein[500] },
-  { key: "carbs", label: "carboidrato", short: "C", fill: colors.carbs[500] },
-  { key: "fat", label: "gordura", short: "G", fill: colors.fat[500] },
+  { key: "protein", label: "proteína", short: "P" },
+  { key: "carbs", label: "carboidrato", short: "C" },
+  { key: "fat", label: "gordura", short: "G" },
 ] as const;
 
 /**
@@ -50,17 +50,20 @@ export function MacroSplitBar({
       {/* `overflow-hidden` no trilho para as pontas arredondadas recortarem os
           segmentos — sem ele o primeiro e o último segmento vazam quadrados. */}
       <View className="h-1.5 flex-row overflow-hidden rounded-full bg-neutral-100">
-        {MACROS.map(({ key, fill }) => (
+        {MACROS.map(({ key }) => (
           // Largura em `style`: é uma porcentagem calculada, fora da escala
           // estática que o Tailwind consegue gerar.
-          <View key={key} style={{ width: `${split[key] * 100}%`, backgroundColor: fill }} />
+          <View
+            key={key}
+            style={{ width: `${split[key] * 100}%`, backgroundColor: colors[key][500] }}
+          />
         ))}
       </View>
 
       <View className="mt-2.5 flex-row">
-        {MACROS.map(({ key, label, short, fill }) => (
+        {MACROS.map(({ key, label, short }) => (
           <View key={key} className="flex-1 flex-row items-center gap-1.5">
-            <View className="h-2 w-2 rounded-full" style={{ backgroundColor: fill }} />
+            <View className="h-2 w-2 rounded-full" style={{ backgroundColor: colors[key][500] }} />
             <Text style={NUM} className="font-sans-semibold text-sm text-neutral-700">
               {Math.round(gramas[key])}g
             </Text>
@@ -105,8 +108,11 @@ export function MacroSplitBorder({
 
   return (
     <View className="h-1.5 flex-row" accessibilityElementsHidden importantForAccessibility="no">
-      {MACROS.map(({ key, fill }) => (
-        <View key={key} style={{ width: `${split[key] * 100}%`, backgroundColor: fill }} />
+      {MACROS.map(({ key }) => (
+        <View
+          key={key}
+          style={{ width: `${split[key] * 100}%`, backgroundColor: colors[key][500] }}
+        />
       ))}
     </View>
   );
@@ -138,9 +144,9 @@ export function MacroLegendInline({
         carbs,
       )} de carboidrato, ${Math.round(fat)} de gordura`}
     >
-      {MACROS.map(({ key, short, fill }) => (
+      {MACROS.map(({ key, short }) => (
         <View key={key} className="flex-row items-center gap-1">
-          <View className="h-2 w-2 rounded-full" style={{ backgroundColor: fill }} />
+          <View className="h-2 w-2 rounded-full" style={{ backgroundColor: colors[key][500] }} />
           <Text style={NUM} className="font-sans-medium text-sm text-neutral-600">
             {Math.round(gramas[key])}g
           </Text>

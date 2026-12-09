@@ -76,11 +76,11 @@ export function HealthBlock({ onNext, onBack, chapter }: OnboardingBlockProps) {
               onPress={() => toggleCondition(c.key)}
               accessibilityRole="checkbox"
               accessibilityState={{ checked }}
-              className="min-h-[52px] flex-row items-center gap-3 rounded-xl border border-neutral-200 bg-white p-3"
+              className="min-h-[52px] flex-row items-center gap-3 rounded-xl border border-neutral-200 bg-surface p-3"
             >
               <View
                 className={`h-6 w-6 items-center justify-center rounded-md border ${
-                  checked ? "border-primary-400 bg-primary-400" : "border-neutral-300 bg-white"
+                  checked ? "border-primary-400 bg-primary-400" : "border-neutral-300 bg-surface"
                 }`}
               >
                 {checked && <Check size={16} color={colors.white} />}
@@ -93,11 +93,11 @@ export function HealthBlock({ onNext, onBack, chapter }: OnboardingBlockProps) {
           onPress={selectNone}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: noneSelected }}
-          className="min-h-[52px] flex-row items-center gap-3 rounded-xl border border-neutral-200 bg-white p-3"
+          className="min-h-[52px] flex-row items-center gap-3 rounded-xl border border-neutral-200 bg-surface p-3"
         >
           <View
             className={`h-6 w-6 items-center justify-center rounded-md border ${
-              noneSelected ? "border-primary-400 bg-primary-400" : "border-neutral-300 bg-white"
+              noneSelected ? "border-primary-400 bg-primary-400" : "border-neutral-300 bg-surface"
             }`}
           >
             {noneSelected && <Check size={16} color={colors.white} />}

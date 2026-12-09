@@ -4,6 +4,7 @@ import { z } from "zod";
 
 export const MealTypeSchema = z.enum(["breakfast", "lunch", "snack", "dinner", "other"]);
 export const UnitSchema = z.enum(["g", "ml", "unit", "slice", "cup", "tbsp", "tsp"]);
+export type Unit = z.infer<typeof UnitSchema>;
 export const SexSchema = z.enum(["male", "female", "other"]);
 export const ActivityLevelSchema = z.enum([
   "sedentary",
@@ -64,6 +65,8 @@ export const CreateMealTextRequestSchema = z.object({
   text: z.string().min(1).max(2000),
   consumed_at: z.string().datetime().optional(),
   locale: z.string().default("pt-BR"),
+  // Sent by clients that open the confirmation screen; older clients omit it.
+  require_confirmation: z.boolean().optional(),
 });
 export type CreateMealTextRequest = z.infer<typeof CreateMealTextRequestSchema>;
 
@@ -79,6 +82,8 @@ export const CreateMealAudioRequestSchema = z.object({
   duration_s: z.number().positive().max(600),
   consumed_at: z.string().datetime().optional(),
   locale: z.string().default("pt-BR"),
+  // Sent by clients that open the confirmation screen; older clients omit it.
+  require_confirmation: z.boolean().optional(),
 });
 export type CreateMealAudioRequest = z.infer<typeof CreateMealAudioRequestSchema>;
 
@@ -87,6 +92,8 @@ export const CreateMealPhotoRequestSchema = z.object({
   image_path: z.string().min(1),
   consumed_at: z.string().datetime().optional(),
   locale: z.string().default("pt-BR"),
+  // Sent by clients that open the confirmation screen; older clients omit it.
+  require_confirmation: z.boolean().optional(),
 });
 export type CreateMealPhotoRequest = z.infer<typeof CreateMealPhotoRequestSchema>;
 
@@ -140,6 +147,11 @@ export const MealResponseSchema = z.object({
   ]),
   raw_input: z.string().nullable(),
   audio_path: z.string().nullable(),
+  // `.optional()` além de `.nullable()`: web e servidor sobem em deploys
+  // separados, e um cliente novo falando com um servidor que ainda não tem a
+  // coluna receberia o campo AUSENTE, não nulo. Sem o `.optional()` isso seria
+  // erro de parse em vez de "sem foto".
+  image_path: z.string().nullable().optional(),
   meal_type: MealTypeSchema,
   consumed_at: z.string(),
   total_kcal: z.number(),
@@ -154,6 +166,23 @@ export const MealResponseSchema = z.object({
   items: z.array(MealItemResponseSchema),
 });
 export type MealResponse = z.infer<typeof MealResponseSchema>;
+
+/**
+ * Onde mora a foto de uma refeição no bucket `post-images`.
+ *
+ * Vive aqui, e não no cliente, porque o upload é feito pelo app e a escrita de
+ * `meals.image_path` é feita pelo servidor (que deriva o path do `auth.uid()`
+ * em vez de aceitá-lo do cliente). Duas cópias desta convenção produziriam
+ * foto órfã: subida num lugar, apontada em outro.
+ *
+ * O primeiro segmento é o id do usuário porque a RLS de storage exige
+ * `(storage.foldername(name))[1] = auth.uid()`. A subpasta `meal-photos/` é o
+ * que a política da 0081 usa para separar o privado (foto de refeição) do
+ * publicado (`{userId}/post-{postId}.jpg`, legível por quem segue o autor).
+ */
+export function mealPhotoPath(userId: string, mealId: string): string {
+  return `${userId}/meal-photos/${mealId}.jpg`;
+}
 
 export const DailySummarySchema = z.object({
   user_id: z.string().uuid(),
@@ -255,16 +284,77 @@ export const RegisterPushTokenRequestSchema = z.object({
 });
 export type RegisterPushTokenRequest = z.infer<typeof RegisterPushTokenRequestSchema>;
 
+// PostgREST may serialize numeric columns as strings.
+const NullableNumericSchema = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v),
+  z.number().nullable(),
+);
+
+export const FoodSuggestionSchema = z.object({
+  kind: z.enum(["catalog", "recent"]),
+  food_id: UuidSchema.nullable(),
+  name: z.string(),
+  serving_label: z.string().nullable(),
+  serving_grams: NullableNumericSchema,
+  kcal_per_100g: NullableNumericSchema,
+  protein_per_100g: NullableNumericSchema,
+  carbs_per_100g: NullableNumericSchema,
+  fat_per_100g: NullableNumericSchema,
+  quantity: NullableNumericSchema,
+  unit: UnitSchema.nullable(),
+  kcal: NullableNumericSchema,
+  protein_g: NullableNumericSchema,
+  carbs_g: NullableNumericSchema,
+  fat_g: NullableNumericSchema,
+});
+export type FoodSuggestion = z.infer<typeof FoodSuggestionSchema>;
+
+export const FoodSearchResponseSchema = z.object({
+  suggestions: z.array(FoodSuggestionSchema),
+});
+export type FoodSearchResponse = z.infer<typeof FoodSearchResponseSchema>;
+
+export const FoodEstimateRequestSchema = z.object({
+  q: z.string().trim().min(2).max(60),
+  locale: z.string().default("pt-BR"),
+});
+export type FoodEstimateRequest = z.infer<typeof FoodEstimateRequestSchema>;
+
+export const FoodEstimateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(80),
+    serving_label: z.string().trim().min(1).max(40).nullable(),
+    serving_grams: z.number().positive().max(5000).nullable(),
+    kcal_per_100g: z.number().min(0).max(900),
+    protein_per_100g: z.number().min(0).max(100),
+    carbs_per_100g: z.number().min(0).max(100),
+    fat_per_100g: z.number().min(0).max(100),
+  })
+  .refine((f) => f.protein_per_100g + f.carbs_per_100g + f.fat_per_100g <= 100.5, {
+    message: "macros_exceed_100g",
+  });
+export type FoodEstimate = z.infer<typeof FoodEstimateSchema>;
+
+export const FoodEstimateResponseSchema = z.object({
+  estimate: FoodEstimateSchema.nullable(),
+});
+export type FoodEstimateResponse = z.infer<typeof FoodEstimateResponseSchema>;
+
+// meal_items columns are numeric(7,2).
+const MAX_ITEM_NUMERIC = 99999.99;
+
 export const PatchMealItemSchema = z.object({
   // Pass id to update existing; omit to insert new. Server enforces ownership.
   id: UuidSchema.optional(),
+  // Catalog link; omitted/null means a free-text item.
+  food_id: UuidSchema.nullable().optional(),
   description: z.string().min(1),
-  quantity: z.number().positive(),
+  quantity: z.number().min(0.01).max(MAX_ITEM_NUMERIC),
   unit: UnitSchema,
-  kcal: z.number().nonnegative(),
-  protein_g: z.number().nonnegative(),
-  carbs_g: z.number().nonnegative(),
-  fat_g: z.number().nonnegative(),
+  kcal: z.number().nonnegative().max(MAX_ITEM_NUMERIC),
+  protein_g: z.number().nonnegative().max(MAX_ITEM_NUMERIC),
+  carbs_g: z.number().nonnegative().max(MAX_ITEM_NUMERIC),
+  fat_g: z.number().nonnegative().max(MAX_ITEM_NUMERIC),
 });
 
 export const PatchMealRequestSchema = z.object({
@@ -274,6 +364,13 @@ export const PatchMealRequestSchema = z.object({
   // If provided, server replaces all items with this list (full PUT semantics
   // for items). Easier client logic than mixing patch + delete + add.
   items: z.array(PatchMealItemSchema).min(1).optional(),
+  // Foto: o cliente só diz QUE subiu uma, nunca PARA ONDE. O servidor monta o
+  // path com `mealPhotoPath(auth.uid(), id)` — ver `buildMealPatch`. Aceitar
+  // `image_path` do cliente seria superfície de ataque sem ganho: ele já sabe
+  // o path, porque é a mesma função que o upload usa.
+  has_photo: z.boolean().optional(),
+  // Flips review_required to false only after the other fields were applied.
+  confirm: z.boolean().optional(),
 });
 export type PatchMealRequest = z.infer<typeof PatchMealRequestSchema>;
 
@@ -692,3 +789,37 @@ export type Insight = z.infer<typeof InsightSchema>;
 
 export const InsightsResponseSchema = z.object({ insights: z.array(InsightSchema) });
 export type InsightsResponse = z.infer<typeof InsightsResponseSchema>;
+
+/* ─── Billing ────────────────────────────────────────────────────────────── */
+
+export const BillingIntervalSchema = z.enum(["month", "year"]);
+export type BillingInterval = z.infer<typeof BillingIntervalSchema>;
+
+export const CheckoutUiSchema = z.enum(["hosted", "embedded"]);
+export type CheckoutUi = z.infer<typeof CheckoutUiSchema>;
+
+export const CreateCheckoutRequestSchema = z.object({
+  interval: BillingIntervalSchema,
+  ui: CheckoutUiSchema.default("hosted"),
+});
+export type CreateCheckoutRequest = z.infer<typeof CreateCheckoutRequestSchema>;
+
+export const CheckoutResponseSchema = z.union([
+  z.object({ url: z.string().url() }),
+  z.object({ client_secret: z.string().min(1) }),
+]);
+export type CheckoutResponse = z.infer<typeof CheckoutResponseSchema>;
+
+export const BillingUrlResponseSchema = z.object({ url: z.string().url() });
+export type BillingUrlResponse = z.infer<typeof BillingUrlResponseSchema>;
+
+export const SubscriptionResponseSchema = z.object({
+  plan: z.enum(["free", "pro"]),
+  status: z.enum(["active", "past_due", "canceled", "trialing"]),
+  current_period_end: z.string().nullable(),
+  has_customer: z.boolean(),
+  // Opcional porque web e servidor sobem separados: ausente = servidor antigo,
+  // e o cliente trata como elegível (o checkout decide de verdade).
+  trial_eligible: z.boolean().optional(),
+});
+export type SubscriptionResponse = z.infer<typeof SubscriptionResponseSchema>;

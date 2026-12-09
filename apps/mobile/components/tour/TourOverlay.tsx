@@ -167,7 +167,7 @@ export function TourOverlay() {
             ...balloonPlacement(rect, width, height, tourLayout(width)),
           }}
         >
-          <View className="gap-3 rounded-2xl bg-white p-4" style={shadows.floating}>
+          <View className="gap-3 rounded-2xl bg-surface p-4" style={shadows.floating}>
             <Text className="font-sans-medium text-base text-neutral-900">{step.copy}</Text>
             <View className="flex-row justify-end gap-2">
               {isLast && !isShortcutLast ? (

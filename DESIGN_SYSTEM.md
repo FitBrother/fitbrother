@@ -395,9 +395,19 @@ Não usar `@expo/vector-icons` em código novo. (O `EyeIcon` "fake" feito com `<
 
 ## 10. Dark Mode
 
-**Status: V2 — fora do MVP.**
+**Status: ativo.** Segue o sistema por padrão; o usuário escolhe Automático / Claro / Escuro em Configurações → Aparência (guardado no aparelho).
 
-NativeWind v4 já suporta `dark:` nativamente, mas a paleta dark do Fitbrother ainda **não está definida**. Não usar `dark:` em código no MVP. Pós-MVP, definir tokens dark e o switch para passar pelo design review novamente.
+**Paleta escura ("Preto WHOOP"):** fundo preto puro `#000000`, cards em carbono `#191919`, bordas `#2A2A2A`, texto `#FFFFFF`/`#EDEDED`, secundário `#999999`. A menta `primary-400` continua sendo o único acento. Sem sombra: o card se separa do fundo pela cor.
+
+**Como funciona:**
+- Todo token do Tailwind lê uma variável CSS (`rgb(var(--color-…) / <alpha-value>)`). Os valores das duas paletas moram em `apps/mobile/lib/theme/palette.ts`; `global.css` só semeia a clara.
+- Cada classe mantém o **papel**, não o valor: `neutral-50` é o fundo da tela, `neutral-800` é o texto forte, `*-50/100` são lavagens (claras no claro, escuras no escuro), `*-600/700` como texto clareiam no escuro. Todo texto do escuro passa AA sobre `surface` (testado em `palette.test.ts`).
+- Tokens novos: `surface` (card), `raised` (pílula selecionada de segmented control sobre `neutral-100`), `on-inverse` (texto/ícone sobre `bg-neutral-900`).
+- **Não usar `dark:`.** Se uma cor não serve nos dois temas, o token é que está errado — ajuste a paleta.
+- `bg-white` não existe mais para fundos: use `bg-surface`. `text-white` só sobre cor de marca (menta, macros, feedback).
+- JS (`lib/colors.ts`): `colors` sempre reflete o tema ativo. Leia **durante o render**, nunca guarde em constante de módulo — a troca de tema remonta a árvore, mas uma constante de módulo já capturou o valor antigo.
+- Telas sempre escuras (paywall) usam `<DarkScope>`; skeletons dentro dela leem a paleta via `usePalette()`.
+- Exceções fixas: stories de compartilhar e o mascote Brô usam `lightPalette`/cores de marca, iguais nos dois temas.
 
 ---
 

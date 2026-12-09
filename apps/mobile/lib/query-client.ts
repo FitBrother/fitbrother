@@ -19,3 +19,12 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+/**
+ * O cache não tem o usuário na chave: num navegador compartilhado, quem entra
+ * depois herdaria por até `staleTime` os dados (e a assinatura) de quem saiu —
+ * com hard paywall, isso deixaria um free dentro do app ou um pro no paywall.
+ */
+export function clearCacheOnSignOut(client: QueryClient, event: string): void {
+  if (event === "SIGNED_OUT") client.clear();
+}

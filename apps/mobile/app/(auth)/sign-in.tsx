@@ -64,7 +64,7 @@ export default function SignIn() {
         <View className="w-full flex-1 p-5 pt-12 md:mx-auto md:max-w-[440px]">
           <LogoHomeLink height={28} className="mb-8" />
           <Text className="mb-2 text-3xl font-display-bold text-neutral-800">
-            Bem-vindo de volta
+            Que bom te ver de novo
           </Text>
           <Text className="mb-8 text-base font-sans text-neutral-600">
             Entre com seu e-mail e senha

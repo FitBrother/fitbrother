@@ -468,6 +468,35 @@ export type Database = {
         };
         Relationships: [];
       };
+      food_aliases: {
+        Row: {
+          alias: string;
+          alias_normalized: string;
+          food_id: string;
+          id: string;
+        };
+        Insert: {
+          alias: string;
+          alias_normalized: string;
+          food_id: string;
+          id?: string;
+        };
+        Update: {
+          alias?: string;
+          alias_normalized?: string;
+          food_id?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "food_aliases_food_id_fkey";
+            columns: ["food_id"];
+            isOneToOne: false;
+            referencedRelation: "foods";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       foods: {
         Row: {
           carbs_per_100g: number;
@@ -590,6 +619,7 @@ export type Database = {
           created_at: string;
           deleted_at: string | null;
           id: string;
+          image_path: string | null;
           meal_type: Database["public"]["Enums"]["meal_type"];
           raw_input: string | null;
           review_required: boolean;
@@ -611,6 +641,7 @@ export type Database = {
           created_at?: string;
           deleted_at?: string | null;
           id: string;
+          image_path?: string | null;
           meal_type: Database["public"]["Enums"]["meal_type"];
           raw_input?: string | null;
           review_required?: boolean;
@@ -632,6 +663,7 @@ export type Database = {
           created_at?: string;
           deleted_at?: string | null;
           id?: string;
+          image_path?: string | null;
           meal_type?: Database["public"]["Enums"]["meal_type"];
           raw_input?: string | null;
           review_required?: boolean;
@@ -1120,6 +1152,27 @@ export type Database = {
         };
         Relationships: [];
       };
+      stripe_events: {
+        Row: {
+          event_id: string;
+          processed_at: string | null;
+          received_at: string;
+          type: string;
+        };
+        Insert: {
+          event_id: string;
+          processed_at?: string | null;
+          received_at?: string;
+          type: string;
+        };
+        Update: {
+          event_id?: string;
+          processed_at?: string | null;
+          received_at?: string;
+          type?: string;
+        };
+        Relationships: [];
+      };
       subscriptions: {
         Row: {
           created_at: string;
@@ -1129,6 +1182,7 @@ export type Database = {
           provider: string | null;
           provider_subscription_id: string | null;
           status: Database["public"]["Enums"]["subscription_status"];
+          stripe_customer_id: string | null;
           updated_at: string;
           user_id: string;
         };
@@ -1140,6 +1194,7 @@ export type Database = {
           provider?: string | null;
           provider_subscription_id?: string | null;
           status?: Database["public"]["Enums"]["subscription_status"];
+          stripe_customer_id?: string | null;
           updated_at?: string;
           user_id: string;
         };
@@ -1151,6 +1206,7 @@ export type Database = {
           provider?: string | null;
           provider_subscription_id?: string | null;
           status?: Database["public"]["Enums"]["subscription_status"];
+          stripe_customer_id?: string | null;
           updated_at?: string;
           user_id?: string;
         };
@@ -1183,6 +1239,24 @@ export type Database = {
           language?: string | null;
           model?: string;
           text?: string;
+        };
+        Relationships: [];
+      };
+      trial_fingerprints: {
+        Row: {
+          created_at: string;
+          fingerprint: string;
+          first_user_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          fingerprint: string;
+          first_user_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          fingerprint?: string;
+          first_user_id?: string | null;
         };
         Relationships: [];
       };
@@ -1345,6 +1419,27 @@ export type Database = {
           has_profile: boolean;
           is_anonymous: boolean;
           user_id: string;
+        }[];
+      };
+      fitbrother_foods_autocomplete: {
+        Args: { p_limit?: number; p_query: string };
+        Returns: {
+          carbs_g: number;
+          carbs_per_100g: number;
+          fat_g: number;
+          fat_per_100g: number;
+          food_id: string;
+          kcal: number;
+          kcal_per_100g: number;
+          kind: string;
+          name: string;
+          protein_g: number;
+          protein_per_100g: number;
+          quantity: number;
+          score: number;
+          serving_grams: number;
+          serving_label: string;
+          unit: Database["public"]["Enums"]["unit"];
         }[];
       };
       fitbrother_foods_fuzzy_match: {

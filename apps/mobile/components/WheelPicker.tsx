@@ -141,7 +141,7 @@ function StepButton({
       hitSlop={8}
       className={`h-12 w-12 items-center justify-center rounded-full active:bg-neutral-700 ${bg}`}
     >
-      <Icon size={20} color={colors.white} />
+      <Icon size={20} color={colors.onInverse} />
     </Pressable>
   );
 }

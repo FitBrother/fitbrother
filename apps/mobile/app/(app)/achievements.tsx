@@ -3,6 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ChevronLeft, Lock, Share2, Trophy } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { AchievementCardSkeleton } from "@/components/domain/AchievementCardSkeleton";
+import { Bro } from "@/components/domain/bro/Bro";
 import { colors } from "@/lib/colors";
 import { friendlyApiError } from "@/lib/errors";
 import { useAchievements, useMyAchievements } from "@/lib/hooks/useAchievements";
@@ -23,6 +24,7 @@ export default function AchievementsScreen() {
   const items = [...(catalog.data ?? [])]
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((a) => ({ ...a, unlocked_at: unlockedAt.get(a.id) ?? null }));
+  const unlockedCount = items.filter((a) => a.unlocked_at).length;
 
   return (
     <SafeAreaView className="flex-1 bg-neutral-50 md:mx-auto md:w-full md:max-w-[640px]">
@@ -48,13 +50,22 @@ export default function AchievementsScreen() {
         </View>
       ) : (
         <ScrollView contentContainerClassName="px-5 pb-10 gap-3">
+          <View className="mb-2 items-center">
+            <Bro look="sticker" pose={unlockedCount > 0 ? "celebrating" : "idle"} size={112} />
+            <Text
+              className="mt-2 font-sans-medium text-sm text-neutral-500"
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
+              {unlockedCount} de {items.length} desbloqueadas
+            </Text>
+          </View>
           {items.map((a) => {
             const unlocked = Boolean(a.unlocked_at);
             return (
               <View
                 key={a.code}
                 className={`flex-row items-center gap-3 rounded-2xl border p-4 ${
-                  unlocked ? "border-warning-400 bg-white" : "border-neutral-200 bg-neutral-100"
+                  unlocked ? "border-warning-400 bg-surface" : "border-neutral-200 bg-neutral-100"
                 }`}
               >
                 <View

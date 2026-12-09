@@ -1,5 +1,4 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import * as Localization from "expo-localization";
 import { ChevronLeft, Save, TriangleAlert } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -21,7 +20,9 @@ import { newClientMealId, useCreateMealText } from "@/lib/hooks/useCreateMealTex
 import { shadows } from "@/lib/shadows";
 import { nutritionalToday } from "@/lib/time/nutritional-day";
 import { useProfile } from "@/lib/profile/profile-context";
+import { mealLocale } from "@/lib/locale";
 import { useTour } from "@/lib/tour/tour-context";
+import { useConfirmMealSheet } from "@/lib/confirm-meal/confirm-meal-context";
 import type { MealResponse } from "@fitbrother/shared";
 
 type MealType = MealResponse["meal_type"];
@@ -51,6 +52,7 @@ export default function ScanConfirmScreen() {
   const createMeal = useCreateMealBarcode();
   const createMealText = useCreateMealText();
   const tour = useTour();
+  const sheet = useConfirmMealSheet();
 
   const [quantity, setQuantity] = useState("100");
   const [unit, setUnit] = useState<"g" | "ml" | "unit">("g");
@@ -93,20 +95,20 @@ export default function ScanConfirmScreen() {
       {
         client_meal_id: newClientMealId(),
         text: `Código de barras: ${barcode}`,
-        locale: Localization.getLocales()[0]?.languageTag ?? "pt-BR",
+        locale: mealLocale(profile.locale),
         day: nutritionalToday(profile),
       },
       {
-        onSuccess: () => {
-          tour.notifyMealCreated();
+        onSuccess: (result) => {
           router.replace("/(app)/" as never);
+          sheet.open(result.meal.id);
         },
         onError: () => {
           setBanner("network");
         },
       },
     );
-  }, [barcode, createMealText, profile, router, tour]);
+  }, [barcode, createMealText, profile, router, sheet]);
 
   useEffect(() => {
     if (isNotFound && !sentToAiRef.current) {
@@ -160,7 +162,7 @@ export default function ScanConfirmScreen() {
     <View className="flex-1 bg-neutral-50 md:mx-auto md:w-full md:max-w-[640px]">
       <View
         style={{ paddingTop: insets.top }}
-        className="px-4 pb-2 flex-row items-center border-b border-neutral-200 bg-white"
+        className="px-4 pb-2 flex-row items-center border-b border-neutral-200 bg-surface"
       >
         <Pressable onPress={() => router.back()} className="p-2 -ml-2" hitSlop={16}>
           <ChevronLeft size={24} color={colors.neutral[800]} />
@@ -183,7 +185,7 @@ export default function ScanConfirmScreen() {
           </View>
         )}
 
-        <View style={shadows.card} className="bg-white rounded-[26px] p-5 mb-6">
+        <View style={shadows.card} className="bg-surface rounded-[26px] p-5 mb-6">
           <View className="flex-row items-center gap-4 mb-4">
             {product.image_url ? (
               <Image
@@ -271,7 +273,7 @@ export default function ScanConfirmScreen() {
           </View>
         </View>
 
-        <View style={shadows.card} className="bg-white rounded-[26px] p-5 mb-6">
+        <View style={shadows.card} className="bg-surface rounded-[26px] p-5 mb-6">
           <Text className="text-base font-sans-semibold text-neutral-800 mb-4">
             Macros Estimados
           </Text>
@@ -313,7 +315,7 @@ export default function ScanConfirmScreen() {
           </View>
         </View>
 
-        <View style={shadows.card} className="bg-white rounded-[26px] p-5 mb-8">
+        <View style={shadows.card} className="bg-surface rounded-[26px] p-5 mb-8">
           <Text className="text-sm font-sans-medium text-neutral-500 mb-3 ml-1">
             Tipo de Refeição
           </Text>
@@ -326,7 +328,7 @@ export default function ScanConfirmScreen() {
                   "px-4 py-2 rounded-full border",
                   mealType === t.id
                     ? "bg-primary-50 border-primary-200"
-                    : "bg-white border-neutral-200",
+                    : "bg-surface border-neutral-200",
                 ].join(" ")}
               >
                 <Text
@@ -345,7 +347,7 @@ export default function ScanConfirmScreen() {
 
       <View
         style={[shadows.floating, { paddingBottom: Math.max(insets.bottom, 16) }]}
-        className="bg-white px-4 pt-4 border-t border-neutral-100"
+        className="bg-surface px-4 pt-4 border-t border-neutral-100"
       >
         <Pressable
           onPress={handleSave}

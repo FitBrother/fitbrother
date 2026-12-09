@@ -30,7 +30,7 @@ React Native · Expo · TypeScript · NativeWind v4 · Tailwind v3 · Supabase (
 4. **Hit target 44×44 pt** em qualquer Pressable. Use `min-w-[44px] min-h-[44px]` ou `hitSlop`.
 5. **`accessibilityLabel` obrigatório** em icon-only buttons; `accessibilityRole` em interativos.
 6. **Sombras:** iOS via `style` + Android via `elevation`. Sempre via `Platform.select` (ver `components/Card.tsx`).
-7. **Sem dark mode no MVP.** Não use `dark:` em código novo.
+7. **Dark mode por token, nunca `dark:`.** Cores vêm das variáveis de `lib/theme/palette.ts` (DESIGN_SYSTEM §10): fundo de card é `bg-surface` (não `bg-white`), texto sobre `bg-neutral-900` é `text-on-inverse`. `colors` do JS se lê no render, nunca em constante de módulo.
 8. **Ícones:** `lucide-react-native` apenas. Não usar `@expo/vector-icons` em código novo.
 9. **Sem tags HTML** (`<div>`, `<h1>`). Use `View`, `Text`, `Pressable`.
 10. **Loading = skeleton, nunca `ActivityIndicator` solto pra carregar uma seção/tela.** Componha com `<SkeletonBlock>` / `<SkeletonText>` / `<SkeletonCircle>` (`components/Skeleton.tsx`, DESIGN_SYSTEM §12.11) num componente `components/domain/<Tela>Skeleton.tsx` que espelha o shape real da tela (mesmos cards, mesmas alturas) — ver `ProfileSkeleton.tsx`/`MealEditSkeleton.tsx` como referência. `ActivityIndicator` só vale dentro de um `Button` (`loading` prop) ou outra ação pontual já em andamento, nunca como placeholder de tela/seção carregando.
@@ -127,6 +127,25 @@ supabase/migrations/          # SQL versionado
 ### Git
 - Não commitar `.env*`. `.env.example` fica versionado.
 - Migrations imutáveis após merge: nova mudança = nova migration.
+
+### Git / PR workflow (humanos e agentes de IA)
+
+**Idioma:** commits, nomes de branch, títulos/descrições de PR e comentários de código são **sempre em inglês**. Docs e conversa continuam em pt-BR.
+
+**Branches** — `<type>/<kebab-case-summary>`, autoexplicativa, em inglês, ≤ 50 caracteres, sem datas/iniciais/números soltos:
+- `type` ∈ `feat` · `fix` · `refactor` · `perf` · `docs` · `test` · `chore` · `ci` · `build` · `infra`.
+- Bom: `feat/food-autocomplete-meal-edit`, `fix/streak-realtime-invalidation`. Ruim: `juan-teste`, `fix/bug`, `feat/novo-fluxo`, `wip`.
+- Sempre criada a partir de `dev` atualizada.
+
+**Commits** — Conventional Commits em inglês: `type(scope): imperative summary` (≤ 72 chars, sem ponto final). Corpo só quando explicar o *porquê*. Sem co-author de agente.
+
+**Comentários no código** — o código deve se explicar por nomes e estrutura. Comentário só quando estritamente necessário (invariante não óbvia, workaround, motivo de uma decisão): **1 linha, em inglês**. Nunca bloco explicativo de várias linhas, nunca comentar o óbvio nem narrar o que o código faz.
+
+**Fluxo de merge** — sempre nesta ordem, **sempre via PR e squash merge**:
+1. `feat/…` → PR para `dev` (squash).
+2. `dev` → PR para `main` (squash). `main` não recebe PR de nenhuma outra branch.
+
+Proibido: push direto em `main`, merge local em `main`/`dev`, `--force` em `main`/`dev`, abrir PR de feature direto para `main`. Título do PR = mensagem do squash, então segue o formato de commit. Descrição do PR em inglês usando `.github/pull_request_template.md`.
 
 ---
 

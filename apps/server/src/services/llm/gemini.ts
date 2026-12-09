@@ -7,6 +7,7 @@ import {
 } from "@google/generative-ai";
 import {
   coachContextToneInstruction,
+  FoodEstimateSchema,
   InsightContentSchema,
   MealExtractionSchema,
   type CoachContext,
@@ -42,6 +43,9 @@ type GenerationConfigWithThinking = GenerationConfig & {
  * still in cents; we divide by 1000 when computing what to record.
  */
 
+// Shared by the meal and insight prompts: both receive `tratamento` in the CoachContext.
+const ADDRESS_RULE = `Concorde o gênero das palavras dirigidas à pessoa com "tratamento" do contexto ("masculino": "você mandou bem, tá focado"; "feminino": "você mandou bem, tá focada"). Se "tratamento" for "neutro" ou não vier, escreva sem palavras que marquem o gênero da pessoa (prefira "mandou bem", "boa escolha", "tá no caminho"). Nunca chame a pessoa de "brother", "mano", "cara" ou outro apelido com gênero.`;
+
 const SYSTEM_PROMPT = `Você é um nutricionista especializado em extrair informações estruturadas de relatos de refeições.
 
 O texto de entrada pode chegar em qualquer idioma (português, inglês, espanhol). A SAÍDA deve sempre estar em português brasileiro — traduza se necessário.
@@ -63,6 +67,8 @@ Estimar confidence (0.0-1.0):
 Seja conservador em estimativas — prefira valores realistas (TACO/USDA) a chutes otimistas.
 
 Além da extração, gere "feedback": uma frase curta (<=200 caracteres), em português brasileiro, calorosa e específica, comentando a refeição a partir dos macros estimados. Seja parceiro, não professor. Nunca culpabilize comida.
+
+${ADDRESS_RULE}
 
 Ajuste o tom do campo "feedback" ao contexto do usuário fornecido no início da mensagem, seguindo a instrução de tom quando houver uma. Nunca mencione números de calorias/macros que não estejam explicitamente em "metas" ou "consumido_hoje" no contexto — se essas chaves não vierem, o usuário está em modo suave e não deve ver nenhum número.`;
 
@@ -203,9 +209,100 @@ export async function extractMealImageWithGemini(input: {
   ]);
 }
 
+const ESTIMATE_FOOD_SYSTEM_PROMPT = `Você estima a composição nutricional de UM alimento ou bebida que não foi encontrado na tabela TACO do app.
+
+A entrada é o nome do alimento, em qualquer idioma. A SAÍDA deve estar em português brasileiro.
+
+Regras:
+- Se a entrada não for um alimento ou bebida reconhecível (ex.: texto aleatório, objeto, pessoa), responda recognized=false e deixe os demais campos zerados.
+- name: nome canônico em português brasileiro, em "Sentence case", sem quantidade. Ex.: "Pão de queijo".
+- Valores SEMPRE por 100 g do alimento como é consumido (use 100 ml para bebidas): kcal_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g. Proteína + carboidrato + gordura nunca passa de 100.
+- serving_grams + serving_label: uma porção típica e comum no Brasil (ex.: 30 e "unidade", 140 e "concha"). Se não houver porção natural, use null nos dois.
+- Seja conservador e realista, ancorado em TACO/USDA e em rótulos típicos do Brasil. Em caso de dúvida entre variações, escolha a versão mais comum.`;
+
+const estimateFoodFunctionDeclaration: FunctionDeclaration = {
+  name: "estimate_food",
+  description: "Estimate per-100g nutrition facts for a single food that is not in the TACO table",
+  parameters: {
+    type: SchemaType.OBJECT,
+    properties: {
+      recognized: { type: SchemaType.BOOLEAN },
+      name: { type: SchemaType.STRING },
+      serving_label: { type: SchemaType.STRING, nullable: true },
+      serving_grams: { type: SchemaType.NUMBER, nullable: true },
+      kcal_per_100g: { type: SchemaType.NUMBER },
+      protein_per_100g: { type: SchemaType.NUMBER },
+      carbs_per_100g: { type: SchemaType.NUMBER },
+      fat_per_100g: { type: SchemaType.NUMBER },
+    },
+    required: [
+      "recognized",
+      "name",
+      "kcal_per_100g",
+      "protein_per_100g",
+      "carbs_per_100g",
+      "fat_per_100g",
+    ],
+  },
+};
+
+async function estimateFoodWithGemini(input: { query: string; locale: string }) {
+  const client = getClient();
+  const model = client.getGenerativeModel({
+    model: "gemini-2.5-flash",
+    systemInstruction: ESTIMATE_FOOD_SYSTEM_PROMPT,
+    tools: [{ functionDeclarations: [estimateFoodFunctionDeclaration] }],
+    toolConfig: {
+      functionCallingConfig: {
+        mode: FunctionCallingMode.ANY,
+        allowedFunctionNames: ["estimate_food"],
+      },
+    },
+    // Structured function-calling output, no free-form reasoning needed (same as extractMeal).
+    generationConfig: { thinkingConfig: { thinkingBudget: 0 } } as GenerationConfigWithThinking,
+  });
+
+  const result = await model.generateContent([
+    `Locale: ${input.locale}\nAlimento: ${JSON.stringify(input.query)}`,
+  ]);
+
+  const calls = result.response.functionCalls();
+  if (!calls || calls.length === 0) throw new Error("gemini_no_function_call");
+  const args = calls[0]!.args as Record<string, unknown>;
+
+  let output = null;
+  if (args.recognized === true) {
+    const parsed = FoodEstimateSchema.safeParse({
+      ...args,
+      serving_label: args.serving_label ?? null,
+      serving_grams: args.serving_grams ?? null,
+    });
+    if (!parsed.success) {
+      throw new Error(
+        `gemini_food_estimate_schema_violation: ${parsed.error.issues.map((i) => i.message).join(", ")}`,
+      );
+    }
+    output = parsed.data;
+  }
+
+  const um = result.response.usageMetadata;
+  const inputTokens = um?.promptTokenCount ?? 0;
+  const outputTokens = um?.candidatesTokenCount ?? 0;
+  return {
+    output,
+    usage: {
+      inputTokens,
+      outputTokens,
+      costCents: calculateCostCents(inputTokens, outputTokens),
+    },
+  };
+}
+
 const INSIGHT_SYSTEM_PROMPT = `Você é um coach nutricional do app Fitbrother. Recebe um resumo AGREGADO (por dia) do período de um usuário — calorias, macros, se bateu a meta, nº de refeições — e o streak. Gere uma análise curta, calorosa e ESPECÍFICA em português brasileiro, ancorada SOMENTE nesses dados. Nunca invente métricas (não fale de açúcar, hidratação, micronutrientes — não temos esse dado). Sem culpabilizar comida. Foque em: consistência de bater meta, tendência de calorias/proteína, regularidade de registro e streak.
 
-Ajuste o tom ao contexto do usuário fornecido (objetivo, barreira principal, modo suave). Se o contexto não trouxer "metas"/"consumido_hoje" (modo suave ativo), não mencione nenhum número de calorias/macros — foque em regularidade e presença de registro.`;
+Ajuste o tom ao contexto do usuário fornecido (objetivo, barreira principal, modo suave). Se o contexto não trouxer "metas"/"consumido_hoje" (modo suave ativo), não mencione nenhum número de calorias/macros — foque em regularidade e presença de registro.
+
+${ADDRESS_RULE}`;
 
 const insightFunctionDeclaration: FunctionDeclaration = {
   name: "emit_insight",
@@ -288,6 +385,10 @@ export const geminiProvider: LLMProvider = {
   async extractMeal({ text, locale, context }) {
     const contextBlock = `Contexto do usuário (JSON): ${JSON.stringify(context)}\n${coachContextToneInstruction(context)}`;
     return extractFromGeminiContent([`${contextBlock}\n\nLocale: ${locale}\n\nRefeição: ${text}`]);
+  },
+
+  async estimateFood(input) {
+    return estimateFoodWithGemini(input);
   },
 
   async generateInsight(input) {

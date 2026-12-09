@@ -1,22 +1,44 @@
-import { Sparkles } from "lucide-react-native";
-import { View } from "react-native";
-import { OnboardingChapterShell } from "@/components/onboarding/OnboardingChapterShell";
-import { colors } from "@/lib/colors";
+import { useEffect, useRef } from "react";
+import { PaywallFrame } from "@/components/domain/PaywallFrame";
+import { PaywallSkeleton } from "@/components/domain/PaywallSkeleton";
+import { PlanChoice } from "@/components/domain/PlanChoice";
+import { useBillingActions } from "@/lib/hooks/useBillingActions";
+import { useSubscription } from "@/lib/hooks/useSubscription";
 import type { OnboardingBlockProps } from "@/lib/onboarding/types";
+import { useOnboardingStore } from "@/lib/stores/onboardingStore";
+import { firstNameOf } from "@fitbrother/shared";
 
-export function PaywallBlock({ onNext, chapter }: OnboardingBlockProps) {
+export function PaywallBlock({ onNext }: OnboardingBlockProps) {
+  const subscription = useSubscription();
+  const { startCheckout, pending } = useBillingActions();
+  const advanced = useRef(false);
+  const isPro = subscription.data?.plan === "pro";
+  const firstName = firstNameOf(useOnboardingStore((s) => s.full_name));
+
+  useEffect(() => {
+    if (isPro && !advanced.current) {
+      advanced.current = true;
+      onNext();
+    }
+  }, [isPro, onNext]);
+
+  if (subscription.isLoading || isPro) {
+    return (
+      <PaywallFrame>
+        <PaywallSkeleton />
+      </PaywallFrame>
+    );
+  }
+
   return (
-    <OnboardingChapterShell
-      chapter={chapter}
-      title="Fitbrother Premium — em breve"
-      subtitle="Estamos preparando recursos extras. Por enquanto, aproveite o Fitbrother completo, de graça."
-      onNext={onNext}
-    >
-      <View className="flex-1 items-center justify-center py-8">
-        <View className="h-20 w-20 items-center justify-center rounded-full bg-primary-50">
-          <Sparkles size={36} color={colors.primary[400]} />
-        </View>
-      </View>
-    </OnboardingChapterShell>
+    <PaywallFrame>
+      <PlanChoice
+        pending={pending}
+        onSubscribe={(interval) => void startCheckout(interval)}
+        subtitle="Experimente tudo por 7 dias grátis e cancele quando quiser."
+        trialEligible={subscription.data?.trial_eligible ?? true}
+        firstName={firstName}
+      />
+    </PaywallFrame>
   );
 }

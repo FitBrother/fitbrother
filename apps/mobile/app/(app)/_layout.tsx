@@ -1,6 +1,5 @@
 import { Redirect, Stack, useRouter } from "expo-router";
 import { useEffect } from "react";
-import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HomeSkeleton } from "@/components/domain/HomeSkeleton";
 import { ScreenFade } from "@/components/ScreenFade";
@@ -9,21 +8,25 @@ import { supabase } from "@/lib/supabase";
 import { ProfileProvider, useProfileState } from "@/lib/profile/profile-context";
 import { useAuthSession } from "@/lib/hooks/useAuthSession";
 import { useAchievementsRealtime } from "@/lib/hooks/useAchievementsRealtime";
+import { useSubscription, useSubscriptionRealtime } from "@/lib/hooks/useSubscription";
+import { needsPaywall } from "@/lib/billing-gate";
+import { useLaunchHold } from "@/lib/launch/launch-context";
 import { registerForPushNotificationsAsync } from "@/lib/push";
 import { colors } from "@/lib/colors";
 import { TourProvider } from "@/lib/tour/tour-context";
 import { TourOverlay } from "@/components/tour/TourOverlay";
-
-const SHEET_BG = colors.neutral[50];
+import { ConfirmMealBackground, ConfirmMealHost } from "@/lib/confirm-meal/confirm-meal-context";
 
 function GuardedStack() {
   const state = useProfileState();
   const router = useRouter();
   const session = useAuthSession();
   const userId = session.status === "signed_in" ? session.session.user.id : undefined;
+  const subscription = useSubscription();
 
   // In-app conquista toast (instant, via Realtime).
   useAchievementsRealtime(userId);
+  useSubscriptionRealtime(userId);
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -42,7 +45,10 @@ function GuardedStack() {
     }
   }, [state.status]);
 
-  if (state.status === "loading") {
+  const resolvingProfile = state.status === "loading" || subscription.isLoading;
+  useLaunchHold(resolvingProfile);
+
+  if (resolvingProfile) {
     // Mesmo raciocínio do gate em app/index.tsx: usar o skeleton da Home (o
     // destino padrão desta stack) em vez de uma casca genérica, pra não
     // trocar de formato de skeleton assim que a Home montar.
@@ -58,34 +64,44 @@ function GuardedStack() {
   if (state.status === "error") {
     return <Redirect href="/" />;
   }
+  // Erro ao ler a assinatura deixa entrar: uma queda de rede não pode trancar
+  // quem paga fora do app. O realtime revalida quando a conexão volta.
+  if (!subscription.isError && needsPaywall(subscription.data, subscription.isLoading)) {
+    return <Redirect href="/paywall" />;
+  }
 
   return (
     <TourProvider>
       {/* Linha só a partir de `lg`, casando com o breakpoint da Sidebar: abaixo
           disso ela não existe e a coluna é o layout do mobile. */}
-      <View className="flex-1 lg:flex-row">
+      <ConfirmMealBackground className="flex-1 lg:flex-row">
         <Sidebar />
         <ScreenFade>
           <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
-            <Stack.Screen name="meal/[id]/edit" options={{ presentation: "modal" }} />
-            {/* Compartilhar é tarefa de ida e volta, não um lugar do app: sobe
-                como modal para que voltar seja o gesto de fechar, e não o de
-                desfazer a navegação. (Na web o expo-router ignora e empilha
-                normalmente.) */}
-            <Stack.Screen name="share/[type]/[id]" options={{ presentation: "modal" }} />
+            {/* Compartilhar é tela comum, sem `presentation`: um modal nativo
+                cobriria o ConfirmDialog e os toasts, que moram na raiz (o Modal
+                do RN apresenta a partir do VC raiz, que já está apresentando o
+                modal da tela), e no iOS a pergunta nunca apareceria. Sem o
+                gesto de voltar porque arrastar da borda brigaria com o
+                arrasto de foto e sticker. */}
+            <Stack.Screen
+              name="share/[type]/[id]"
+              options={{ animation: "slide_from_bottom", gestureEnabled: false }}
+            />
             <Stack.Screen
               name="history/[day]/new"
               options={{
                 presentation: "formSheet",
                 sheetAllowedDetents: "fitToContents",
                 sheetCornerRadius: 24,
-                contentStyle: { backgroundColor: SHEET_BG },
+                contentStyle: { backgroundColor: colors.neutral[50] },
                 gestureEnabled: false,
               }}
             />
           </Stack>
         </ScreenFade>
-      </View>
+      </ConfirmMealBackground>
+      <ConfirmMealHost />
       <TourOverlay />
     </TourProvider>
   );

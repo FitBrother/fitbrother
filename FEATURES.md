@@ -146,6 +146,20 @@ Constraint: por usuário, no máximo uma linha com `effective_to IS NULL`. Garan
 
 Índices: `name_normalized` com `gin_trgm_ops` (fuzzy), `(verified, source)`.
 
+Catálogo `source='taco'`: 591 alimentos da TACO 4ª ed. (migration `0083_foods_taco_catalog.sql`; dados em `supabase/seed/taco-4ed.json`), `verified=true`. Ficam de fora os nº 516/517 (sem kcal) e os nº 450, 457, 458 e 591, marcados com `*` na TACO ("análises sendo reavaliadas"; inclui os leites de vaca integral e desnatado UHT): sem dado, não entram com macros zerados. A `0083` removeu as linhas `taco` do seed antigo cujo nome não consta na tabela oficial (`meal_items.food_id` vira NULL via `ON DELETE SET NULL`; macros históricos ficam, pois `meal_items` guarda snapshot).
+
+> **Pendência conhecida:** os alimentos que substituíram o seed antigo entram sem `serving_label`/`serving_grams` (só os que já existiam com o mesmo nome preservam). Sem `serving_grams`, unidades como "2 ovos" não convertem em gramas e o macro cai no valor da LLM até as porções serem curadas.
+
+#### `food_aliases` — termos de busca do autocomplete
+| Coluna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid PK | |
+| `food_id` | uuid FK → `foods` ON DELETE CASCADE | |
+| `alias` | text | Como o usuário digita ("arroz branco"). |
+| `alias_normalized` | text | lowercase + sem acento. |
+
+`UNIQUE (food_id, alias_normalized)`. Só texto de busca: os macros vêm sempre de `foods`. Migration `0084_food_aliases.sql` (45 aliases em `supabase/seed/taco-aliases.json`; o seed falha se algum nome TACO não for encontrado).
+
 #### `meals` — eventos de refeição
 | Coluna | Tipo | Notas |
 |---|---|---|
@@ -158,7 +172,7 @@ Constraint: por usuário, no máximo uma linha com `effective_to IS NULL`. Garan
 | `consumed_at` | timestamptz | Default `now()`. |
 | `total_kcal` / `total_protein_g` / `total_carbs_g` / `total_fat_g` | numeric(8,2) | **Mantidos por trigger** em `meal_items`. Não usar `GENERATED` (Postgres não permite referenciar outra tabela). |
 | `confidence` | numeric(3,2) | 0–1, vindo da IA. |
-| `review_required` | boolean DEFAULT false | `true` se `confidence < 0.6`. Não computa em `daily_summaries` enquanto `true`. |
+| `review_required` | boolean DEFAULT false | `true` se `confidence < 0.6` **ou** se o payload da RPC `create_meal_with_items` trouxer `require_confirmation: true` (migration `0088`; o app novo manda o flag em texto/áudio/foto, então a refeição de IA nasce pendente). Não computa em `daily_summaries` enquanto `true`. Vira `false` por `PATCH /meals/:id` com `confirm: true` (ou `POST /meals/:id/confirm`). |
 | `created_at` / `updated_at` / `deleted_at` | timestamptz | |
 
 Índice: `(user_id, consumed_at DESC) WHERE deleted_at IS NULL`.
@@ -287,10 +301,16 @@ Excedido → backend rejeita com `AI_QUOTA_EXCEEDED` → cliente cai em **modal 
 
 Endpoints (§7):
 - `GET /account/export` → dump JSON do usuário (LGPD Art. 18 II).
-- `DELETE /account` → soft delete + cascade físico após 30 dias.
+- `DELETE /account` → soft delete + cascade físico após 30 dias. Cancela a assinatura Stripe antes: estrito para `plan='pro'` (falha → `502 billing_cancel_failed`, exclusão bloqueada), best-effort para os demais.
 
-#### `subscriptions` — placeholder
-MVP: todos `plan='free'`. Estrutura pronta para integração futura.
+#### `subscriptions` — cobrança Stripe
+Todo usuário nasce `plan='free'` (via `complete_onboarding`). A integração Stripe Checkout (M-Billing) atualiza a linha via webhook.
+
+Endpoints de cobrança:
+- `POST /billing/checkout` `{interval:'month'|'year', ui?:'hosted'|'embedded'}` → `{url}` (hosted, padrão, usado no nativo) ou `{client_secret}` (embedded, usado pela web em `/checkout`). `409 already_subscribed`, `503 billing_not_configured`.
+- `POST /billing/portal` → `{url}` do Customer Portal. `404 no_customer`.
+- `GET /billing/subscription` → `{plan, status, current_period_end, has_customer}`.
+- `POST /webhooks/stripe` → assinatura obrigatória (`Stripe-Signature`); idempotente via `stripe_events`.
 
 | Coluna | Tipo | Notas |
 |---|---|---|
@@ -300,6 +320,20 @@ MVP: todos `plan='free'`. Estrutura pronta para integração futura.
 | `current_period_start` / `current_period_end` | timestamptz | |
 | `provider` | text NULL | `stripe` \| `revenuecat`. |
 | `provider_subscription_id` | text NULL | |
+| `stripe_customer_id` | text NULL UNIQUE | Cliente Stripe do usuário (0080). |
+
+RLS: policy `subscriptions_owner_select` (SELECT com `auth.uid() = user_id`). INSERT/UPDATE/DELETE revogados de `anon`/`authenticated`: escrita só por `service_role` (webhook/servidor) ou funções `SECURITY DEFINER` (`complete_onboarding`). Tabela publicada no Realtime para o app reagir à mudança de plano.
+
+#### `stripe_events` — idempotência de webhooks Stripe
+
+| Coluna | Tipo | Notas |
+|---|---|---|
+| `event_id` | text PK | ID do evento Stripe (`evt_...`); conflito = já recebido. |
+| `type` | text NOT NULL | |
+| `received_at` | timestamptz NOT NULL DEFAULT now() | |
+| `processed_at` | timestamptz NULL | NULL = ainda não processado. |
+
+RLS ligado, sem policy, `REVOKE ALL` de `anon`/`authenticated`: só `service_role` acessa.
 
 ### 3.4 Índices Críticos
 
@@ -309,6 +343,7 @@ MVP: todos `plan='free'`. Estrutura pronta para integração futura.
 - `wa_messages (provider_message_id)` UNIQUE
 - `wa_messages (user_id, processed_at) WHERE processed_at IS NULL` — fila
 - `foods USING GIN (name_normalized gin_trgm_ops)` — fuzzy
+- `food_aliases USING GIN (alias_normalized gin_trgm_ops)` — autocomplete
 - `follows (followee_id)` — quem segue um usuário; `profiles (phone_hash) WHERE phone_hash IS NOT NULL` — reverse-match de contatos
 - `nutrition_goals (user_id) WHERE effective_to IS NULL` — UNIQUE parcial (meta vigente)
 - `ai_usage (user_id, day)` PK
@@ -326,8 +361,11 @@ CREATE POLICY "owner_all" ON <t>
 
 Exceções:
 - `foods`: SELECT público; INSERT/UPDATE só com `service_role`.
+- `food_aliases`: sem `user_id`; SELECT para `anon`/`authenticated` só de aliases cujo `foods.verified = true`; escrita só `service_role`.
 - `follows`: SELECT permitido se `auth.uid()` é o `follower_id` ou o `followee_id`.
 - `contact_links`: SELECT só do `owner_id`.
+- `subscriptions`: só SELECT pelo dono (`subscriptions_owner_select`); escrita só `service_role`/`SECURITY DEFINER`.
+- `stripe_events`: sem `user_id`; RLS ligado sem policy, acesso só `service_role`.
 - `daily_summaries` da rede: view `following_summaries_view` (security_invoker) que filtra por quem o caller segue e expõe **apenas** `day`, `goal_hit`, `meals_count` (NUNCA macros absolutos — privacidade).
 
 ---
@@ -371,10 +409,30 @@ Entrada: texto ou áudio, no app ou via WhatsApp.
      "confidence": 0.85
    }
    ```
-4. Para cada item, fuzzy match em `foods.name_normalized`. Se match com `verified=true`, **sobrescreve macros** pelo catálogo (mais confiável que IA).
-5. Insere `meals` + `meal_items` em transação. Trigger atualiza `daily_summaries`.
+4. Para cada item, fuzzy match em `foods.name_normalized` e em `food_aliases` (RPC `fitbrother_foods_fuzzy_match`, limiar 0,4; desde a `0086` o nome com cru/crua/crus/cruas perde 0,2 na ordenação quando o termo não diz "cru", e alias não é rebaixado; desde a `0087`, termo de uma palavra só casa com similarity >= 0,5, senão mantém os macros da IA). Se match com `verified=true`, **sobrescreve macros** pelo catálogo (mais confiável que IA).
+5. Insere `meals` + `meal_items` em transação (RPC `create_meal_with_items`). Trigger atualiza `daily_summaries` só quando a refeição não nasce pendente (ver passo 7).
 6. Atualiza `ai_usage` (tokens consumidos, segundos transcritos, custo estimado).
-7. Se `confidence < 0.6` → `meals.review_required = true` → notifica usuário "Confirme o que entendi" (push + WA se janela aberta).
+7. `POST /meals/{text,audio,photo}` aceitam `require_confirmation` (boolean opcional) e repassam à RPC (`true` só quando o corpo diz `true`). Com o flag a refeição nasce com `meals.review_required = true` (desde a `0088`) e só entra no dia, streak, `goal_hit` e conquistas quando o usuário confirma no drawer de confirmação (§4.2.1; `PATCH /meals/:id` com `confirm: true`). O app atual manda `require_confirmation: true` sempre (`lib/api/meals.ts`). O flag é ativado pelo cliente, e não pelo `source`, para não quebrar builds nativos antigos: sem o flag vale o comportamento anterior (pendente só com `confidence < 0.6`), e um app novo contra um servidor antigo só cria refeições já confirmadas. **Ordem de deploy segura:** (a) servidor + migration `0088`, (b) app. Código de barras (`app_barcode`, nunca manda o flag), `manual` e WhatsApp continuam pendentes só com `confidence < 0.6`; no WhatsApp esse caso notifica "Confirme o que entendi" (push + WA se janela aberta).
+
+**Pendentes na Home.** Refeições com `review_required = true` (exceto os cards otimistas em processamento) ficam visíveis na Home do dia: o `MealCard` leva o selo "Confirmar" (no lugar de "Revisar"), abaixo do resumo do dia aparece a nota "+<kcal> kcal quando você confirmar o <refeição>" (ou "...as refeições pendentes" com mais de uma, somando as kcal) e um banner âmbar "N refeição(ões) aguardando confirmação" com o botão "Confirmar", que abre o drawer de confirmação (§4.2.1) da pendente **mais antiga** (`consumed_at`); tocar no card de uma pendente também abre o drawer. Nota e banner somem quando não há pendentes. O resumo continua excluindo as pendentes (`daily_summaries`). O banner e a nota "+kcal" cobrem só o dia exibido na Home (o dia nutricional de hoje); pendentes de outros dias (backfill ou não confirmadas após a virada do dia) são confirmadas pela tela de histórico daquele dia, tocando no card com o selo "Confirmar" (abre o mesmo drawer). Não há consulta entre dias na v1.
+
+#### 4.2.1 Detalhe da refeição = edição (lista + sheet) e autocomplete de alimentos
+
+A tela de detalhe da refeição (`meal/[id]`) **é** a tela de edição: renderiza o `MealEditor`, sem lápis e sem rota `edit` separada. Ela mostra a refeição como lista: no topo, chips editáveis de **tipo** e **horário** (`MealMetaChips`; o horário muda mantendo a data local, em passos de 5 minutos no seletor, e confirmar sem mexer não altera nada; o dia da refeição não é editável) e o card de resumo fixo (`MealSummaryCard`: kcal total, delta em relação ao total ao abrir e `MacroSplitBar`); abaixo, uma linha por item (`MealItemRow`) com stepper `− 150 g +` (passo por unidade: `g`/`ml` 10, `cup` 0,5, demais 1; nunca chega a zero), o botão "Buscar e adicionar alimento". A barra fixa "Descartar" / "Salvar alterações" só aparece quando há alteração não salva, e sair da tela (voltar, gesto, botão do sistema) com alteração pede confirmação para descartar. Depois de salvar com sucesso a tela continua aberta, mostra o toast "Alterações salvas" e passa a usar a refeição salva como nova base (o delta do resumo zera e a barra some). No web, só o botão voltar do app é protegido; o voltar do navegador, recarregar e fechar a aba não pedem confirmação. Os botões "Compartilhar" e "Novo post" ficam no fim da lista, escondidos enquanto há alteração não salva. Tocar no nome abre o sheet do item (`MealItemSheet`, implementado com `Modal` do RN): campo do alimento com autocomplete, quantidade com − / + e atalhos, unidade, macros e o switch "Ajustar macros manualmente". Item salvo escala os macros proporcionalmente à quantidade (âncora no valor salvo, mesma unidade) até um macro ser editado à mão (selo "Ajustado"). Fechar o sheet de um item novo ainda sem nome remove o item; ficar sem itens e salvar cai no fluxo de excluir a refeição. O `PATCH` só leva `meal_type`/`consumed_at` quando mudaram e só leva `items` quando algum item mudou (trocar só tipo/horário não recria os itens); quantidade fica entre 0,01 e 99.999,99 e macros até 99.999,99 (`numeric(7,2)`), validados no `PatchMealItemSchema` antes do envio; se o novo horário mudar o dia nutricional, as queries do novo dia também são invalidadas. O campo de descrição de cada item (no sheet) sugere alimentos enquanto o usuário digita.
+
+**Confirmação da refeição pendente (drawer global).** A refeição com `review_required = true` não é confirmada nesta tela: a confirmação é um drawer global (`BottomDrawer` + `ConfirmMealDrawer`, overlay absoluto no layout `(app)`, sem `Modal` nativo), aberto por `useConfirmMealSheet().open(mealId)` (`lib/confirm-meal/confirm-meal-context.tsx`). O `ConfirmMealProvider` fica na raiz (o onboarding também abre); o `ConfirmMealHost` fica no `GuardedStack`, montado depois do conteúdo e antes do `TourOverlay`, mas o overlay do drawer tem `zIndex` 1000 e pinta **por cima** do tour. Enquanto o drawer está aberto, o conteúdo de trás fica oculto para leitor de tela; ao abrir, o teclado é dispensado (na web, o campo focado perde o foco) e o foco vai para o painel (`sendAccessibilityEvent(focus)` no nativo, `focus()` no web). Com o teclado aberto, o painel não soma o inset de baixo. `open()` com outra refeição já aberta é ignorado (o rascunho e a confirmação em andamento são dela; a nova pendente continua no banner/selo da Home), e sair da conta (`SIGNED_OUT`) fecha o drawer. O host busca a refeição por `mealDetailKey` e só mostra o drawer com ela carregada e ainda pendente (sem skeleton); se ela vier confirmada (outro aparelho) ou der 404, fecha sozinho e sem aviso; outra falha ao carregar mostra o toast "Não foi possível abrir a refeição" e fecha. Três visões no mesmo drawer: **compacto** ("Entendi isto" até 3 itens, "Entendi N itens" acima; frase com os nomes curtos dos 3 primeiros itens; total em kcal; "Almoço · 12:40 ▾" abre o seletor de tipo/horário; transcrição entre aspas para áudio, miniatura de 72 pt para foto; com `confidence < 0.6`, a linha âmbar "Não tive certeza das quantidades."; botões **Ajustar** e **Confirmar** e o link "Descartar"), **ajustar** (título "Ajustar refeição", total sempre visível, itens com stepper, "Adicionar item", só a lista rola, altura máxima ~88% da tela) e **item** (o editor de item no próprio drawer, com "‹" de volta à lista). Confirmar roda a validação do salvar e envia **um** `PATCH /meals/:id` com `confirm: true` mais `items`/`meal_type`/`consumed_at` só do que mudou (sem edição: `{ "confirm": true }`); um segundo toque não reenvia. Sucesso: toast "Refeição registrada" e o drawer fecha. Falha (inclusive resposta 200 ainda com `review_required: true`, servidor anterior à `0088`): toast "Não foi possível confirmar" e o drawer continua aberto com o rascunho. Confirmar sem itens ou remover o último item cai em descartar. "Descartar" pede confirmação ("Descartar refeição?") e exclui. Fechar (toque no fundo ou voltar do Android; sem arrastar) mantém a refeição pendente; com ajustes não confirmados pergunta antes "Descartar alterações?". **Quem abre o drawer:** o registro por texto/áudio/foto na Home (`useRegisterMeal` → `useOpenMealAfterRegister`, só com a tela em foco e o app ativo; `already_existed` abre a mesma refeição uma vez); o registro retroativo (`history/[day]/new`, um `formSheet` nativo que cobriria o overlay: a tela fecha com `router.back()` e o drawer abre ~400 ms depois, quando o sheet já saiu); o onboarding (`FirstMealBlock`: vai para a Home e abre); o fallback de IA do código de barras (`scan-confirm`: vai para a Home e abre, sem disparar o tour, que continua pelo gatilho da Home); e, na Home e no histórico do dia, o card/selo "Confirmar" e o banner de pendentes (`useOpenMeal`: pendente abre o drawer, confirmada abre `meal/[id]`). **`meal/[id]` é só para refeição confirmada:** abrir a rota de uma pendente (deep link, URL) abre o drawer e sai da tela (`backOrHome`) sem mostrar o editor; o `MealEditor` não tem mais modo pendente. O tour começa pela Home: o gatilho (`hasConfirmedMeal`) só dispara com a Home em foco (`useOnceWhenFocused`). A rota `POST /meals/:id/confirm` continua no servidor, mas o app não a usa mais.
+
+- **RPC** `fitbrother_foods_autocomplete(p_query text, p_limit int DEFAULT 8)` (migration `0085_foods_autocomplete.sql`), `SECURITY INVOKER`, `EXECUTE` só para `authenticated`. Une o catálogo `foods` (por nome e por `food_aliases`, só `verified`) com os **recentes** do usuário (`meal_items` dos últimos 90 dias, resolvidos pela RLS de `meals`/`meal_items`).
+  - Retorna `kind` (`catalog` | `recent`), `food_id`, `name`, porção e macros por 100 g do catálogo; nos recentes, também `quantity`/`unit`/macros do último uso.
+  - `''` → só recentes (frequência, depois recência); 1 caractere → vazio; 2 → só prefixo (início do texto ou de palavra); 3+ → prefixo e depois `similarity >= 0.3`. Score: alias igual ao termo 4, alias começando pelo termo 3,5, nome começando pelo termo 3, início de palavra 2, `similarity` no resto; nome com cru/crua/crus/cruas perde 0,5 quando o termo não tem "cru" (alias não é rebaixado); recentes somam 0,5. Desempate: recente antes de catálogo, depois nome mais curto.
+  - Recente com `food_id` suprime a linha de catálogo do mesmo alimento.
+- **Rota** `GET /foods/search?q=` (`apps/server/src/routes/foods.ts`, auth obrigatória; `q` opcional, ≤ 60 caracteres, vazio → só recentes): normaliza `q` (`services/food-search.ts`), chama a RPC com o JWT do usuário e responde `{ suggestions: FoodSuggestion[] }` (schema em `packages/shared`).
+- **Rota** `POST /foods/estimate` (`apps/server/src/routes/foods.ts`, auth obrigatória; corpo `{ q, locale? }`, `q` 2–60 caracteres): estima com IA um alimento que não está na TACO e responde `{ estimate }` (schema `FoodEstimateSchema` em `packages/shared`: `name`, `serving_label`/`serving_grams` opcionais e macros **por 100 g**, com proteína + carboidrato + gordura ≤ 100) ou `{ estimate: null }` quando a IA não reconhece o texto como alimento. Serviço `services/food-estimate.ts` segue as regras de IA: cache global em `ai_extractions` antes da chamada (hash `sha256("food_estimate" + query normalizada + FOOD_ESTIMATE_PROMPT_VERSION + locale)`, namespace próprio; `confidence` fica NULL; resposta `null` também é cacheada), `assertWithinCap('llm_tokens')` só em cache miss e `recordUsage` depois da chamada. Cap estourado → `429 { error: "AI_QUOTA_EXCEEDED" }`; falha do provider → `502 { error: "food_estimate_failed" }` (nunca repassa o status do provider). `LLMProvider.estimateFood` é implementado no Gemini (function calling `estimate_food`). Bumpar `FOOD_ESTIMATE_PROMPT_VERSION` invalida só esse cache.
+- **`PATCH /meals/:id`:** cada item de `items` aceita `food_id` (uuid, nullable/opcional) e o persiste em `meal_items.food_id`; omitido/null = item de texto livre.
+- **`PATCH /meals/:id` com `confirm: true`:** aplica `meal_type`/`consumed_at`/`items` e só depois, como última escrita, faz `review_required = false` (o trigger recalcula o dia já com os itens finais). Se o payload for inválido (400) ou alguma etapa anterior falhar, a refeição não é confirmada. `{ "confirm": true }` sozinho é válido e só confirma; confirmar uma refeição já confirmada responde 200. `confirm` ausente ou `false` não mexe em `review_required`.
+- **Macros no cliente** (`packages/shared/src/food-macros.ts`): `quantityInGrams`, `macrosForQuantity` (catálogo → macros da quantidade) e `scaleMacros` (recentes: escala proporcional ao último uso). `g`/`ml` convertem direto (ml com densidade 1); `unit` exige `serving_grams`; `slice`/`cup`/`tbsp`/`tsp` não convertem (mantém os macros atuais). Escolher do catálogo preenche 1 porção (`unit`) se houver `serving_grams`, senão 100 g; editar macro à mão (`adjusted`) para o recálculo e editar a descrição desvincula o item (`food_id = null`). Estado do item em `apps/mobile/lib/meal-item-draft.ts`; hook `useFoodSuggestions` (debounce 250 ms, `retry: 1`, mantém a lista anterior enquanto o próximo termo carrega), `FoodAutocomplete`, `FoodSearchPanels` e `FoodSuggestionsSkeleton` em `apps/mobile/components/domain/`. O campo (placeholder "Buscar alimento") mostra um estado por vez: vazio (dica de 2 letras + "Usados recentemente"), 1 letra ("Falta só mais 1 letra" com exemplos que preenchem o campo), resultados ("Recentes" / "Catálogo"), carregando (skeleton), sem resultado ("Usar “x” mesmo assim", só com a busca concluída) e erro ("Tentar de novo" ou "Usar “x” sem o catálogo"). **Estimar com IA:** com a busca concluída (2+ letras, sem erro), a última linha do painel, tanto abaixo dos resultados quanto no "sem resultado", é "Não é nenhum destes? Não está na nossa base oficial (TACO). Estimar “x” com IA" (`AiEstimatePanel`, `FoodSearchPanels.tsx`). Ao tocar, o painel fica aberto mesmo com o campo sem foco e mostra "Estimando…"; depois: sucesso → o item é preenchido (`applyAiEstimate`: 1 porção se houver `serving_grams`, senão 100 g; macros escalam como no catálogo, `food_id = null`, `aiEstimated = true`), com selo "IA" no lugar de "TACO" e a legenda "Estimado por IA. Confira os valores"; `estimate: null` → "Não reconheci “x” como alimento"; 429 → "Você atingiu o limite de estimativas com IA de hoje"; outra falha → "Não foi possível estimar agora" com "Tentar de novo". Todos os estados de erro mantêm "Usar “x” mesmo assim" (entrada manual). Editar a descrição ou escolher outro alimento tira a marca de IA; a marca vive só no rascunho (não há coluna em `meal_items`, então ao reabrir a refeição salva o item volta como "Proporcional ao registro original"). Estado no hook `useEstimateFood` (sem react-query), `estimateFood` em `lib/api/foods.ts`.
+
+> **Pendência conhecida:** o `PATCH` de itens é delete-then-insert sem transação. Um `food_id` inexistente/obsoleto (ex.: alimento removido do catálogo entre a sugestão e o salvar) faz o insert falhar depois do delete e a refeição pode ficar sem itens.
 
 ### 4.3 Integração WhatsApp (Bot Nutricionista)
 
@@ -448,7 +506,7 @@ function dispatch(user_id, notif):
 - `streak_alert` — risco de quebra (envio 21h do dia nutricional)
 - `goal_reminder` — faltam macros (envio 19h se kcal < 70% e janela WA aberta)
 - `friend_activity` — amigo bateu meta / superou streak
-- `meal_confirmation` — `review_required = true` no registro
+- `meal_confirmation` — `review_required = true` no registro (refeição do app por texto/áudio/foto criada com `require_confirmation: true` nasce pendente por design e já abre o drawer de confirmação; push para ela está fora da v1)
 - `achievement` — conquista desbloqueada
 
 ---

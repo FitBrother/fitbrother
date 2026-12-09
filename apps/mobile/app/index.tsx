@@ -6,6 +6,7 @@ import { HomeSkeleton } from "@/components/domain/HomeSkeleton";
 import { AccountDeletionPendingError, getMe } from "@/lib/api";
 import { friendlyApiError } from "@/lib/errors";
 import { useAuthSession } from "@/lib/hooks/useAuthSession";
+import { useLaunchHold } from "@/lib/launch/launch-context";
 
 type ProfileState =
   | { kind: "checking" }
@@ -48,7 +49,11 @@ export default function Index() {
     };
   }, [auth.status, fetchMe]);
 
-  if (auth.status === "loading" || (auth.status === "signed_in" && profile.kind === "checking")) {
+  const resolvingSession =
+    auth.status === "loading" || (auth.status === "signed_in" && profile.kind === "checking");
+  useLaunchHold(resolvingSession);
+
+  if (resolvingSession) {
     // Home é o destino esmagador da maioria dos acessos (usuário já
     // onboardado reabrindo o app) — usar o skeleton da Home aqui, e não uma
     // casca genérica, evita o "pisca-pisca" de dois formatos de skeleton

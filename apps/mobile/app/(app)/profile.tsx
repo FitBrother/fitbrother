@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import {
@@ -9,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  CreditCard,
   Info,
   LogOut,
   Settings,
@@ -21,6 +21,7 @@ import { useState, type ComponentType, type ReactNode } from "react";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar } from "@/components/Avatar";
+import { AvatarCropper } from "@/components/domain/AvatarCropper";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useDialog } from "@/lib/dialog/dialog-context";
 import { EmailConfirmationBanner } from "@/components/domain/EmailConfirmationBanner";
@@ -33,6 +34,9 @@ import { profileInitials } from "@/lib/account-utils";
 import { colors } from "@/lib/colors";
 import { accountProfileKey, useAccountProfile } from "@/lib/hooks/useAccountProfile";
 import { avatarUrlKey, resolveAvatarUrl, useAvatarUrl } from "@/lib/hooks/useAvatarUrl";
+import { useBillingActions } from "@/lib/hooks/useBillingActions";
+import { useSubscription } from "@/lib/hooks/useSubscription";
+import { subscriptionLabel, subscriptionPressTarget } from "@/lib/billing-labels";
 import { backOrHome } from "@/lib/navigation";
 import { useProfileActions } from "@/lib/profile/profile-context";
 import { shadows } from "@/lib/shadows";
@@ -55,8 +59,11 @@ export default function ProfileScreen() {
   // URL do zero, e ir e voltar entre Perfil e Home recarregava a foto toda
   // vez, mesmo sem ela ter mudado.
   const [avatarBusy, setAvatarBusy] = useState(false);
+  const [cropUri, setCropUri] = useState<string | null>(null);
   const [avatarModal, setAvatarModal] = useState<"actions" | "confirm-remove" | null>(null);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const subscription = useSubscription();
+  const { openPortal, pending: billingPending } = useBillingActions();
   const profile = account.data?.profile;
   const user = account.data?.user;
   const avatarUrl = useAvatarUrl(profile?.avatar_url);
@@ -75,22 +82,22 @@ export default function ProfileScreen() {
     }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.82,
+      // O recorte é o AvatarCropper, igual em todas as plataformas: o editor
+      // nativo do picker não existe na web e recortaria duas vezes no celular.
+      allowsEditing: false,
+      quality: 1,
     });
     if (result.canceled || !result.assets[0]) return;
+    setCropUri(result.assets[0].uri);
+  }
+
+  async function uploadCroppedAvatar(croppedUri: string) {
+    if (!user) return;
+    setCropUri(null);
     setAvatarBusy(true);
     try {
-      // 512px é mais que suficiente pro maior uso (perfil, 96pt @3x) — sem
-      // isso a foto original (câmera moderna, alguns megapixels) ia inteira
-      // pro Storage e voltava assim em toda revalidação, pesando download e
-      // decode do <Image> pra caber num círculo de 44-96pt.
-      const resized = await manipulateAsync(result.assets[0].uri, [{ resize: { width: 512 } }], {
-        compress: 0.82,
-        format: SaveFormat.JPEG,
-      });
-      const { path } = await uploadAvatar({ userId: user.id, fileUri: resized.uri });
+      // O cropper já entrega 512px em JPEG — o maior uso (perfil, 96pt @3x).
+      const { path } = await uploadAvatar({ userId: user.id, fileUri: croppedUri });
       await patchAccountAvatar(path);
       update({ avatar_url: path });
       await queryClient.invalidateQueries({ queryKey: accountProfileKey });
@@ -232,6 +239,16 @@ export default function ProfileScreen() {
           </MenuSection>
           <MenuSection>
             <MenuItem
+              icon={CreditCard}
+              label="Assinatura"
+              subtitle={subscription.data ? subscriptionLabel(subscription.data) : undefined}
+              disabled={billingPending}
+              onPress={() => {
+                if (subscriptionPressTarget(subscription.data) === "portal") void openPortal();
+                else router.push("/paywall" as never);
+              }}
+            />
+            <MenuItem
               icon={Settings}
               label="Configurações"
               onPress={() => router.push("/settings" as never)}
@@ -251,7 +268,7 @@ export default function ProfileScreen() {
           <Pressable
             onPress={() => setLogoutConfirm(true)}
             accessibilityRole="button"
-            className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white"
+            className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-full border border-neutral-200 bg-surface"
           >
             <LogOut size={19} color={colors.danger[600]} />
             <Text className="font-sans-semibold text-base text-danger-600">Sair</Text>
@@ -271,7 +288,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Fechar opções da foto do perfil"
             className="absolute inset-0 bg-black/40"
           />
-          <View style={shadows.card} className="w-full max-w-sm rounded-2xl bg-white p-5">
+          <View style={shadows.card} className="w-full max-w-sm rounded-2xl bg-surface p-5">
             <Text className="text-center font-display-bold text-xl text-neutral-900">
               Foto do perfil
             </Text>
@@ -310,6 +327,12 @@ export default function ProfileScreen() {
         </View>
       </Modal>
 
+      <AvatarCropper
+        uri={cropUri}
+        onCancel={() => setCropUri(null)}
+        onConfirm={uploadCroppedAvatar}
+      />
+
       {/* Cancelar volta para a folha de opções, não fecha tudo: quem chegou
           aqui veio de lá e provavelmente ainda quer trocar a foto. */}
       <ConfirmDialog
@@ -340,7 +363,7 @@ export default function ProfileScreen() {
 
 function MenuSection({ children }: { children: ReactNode }) {
   return (
-    <View className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+    <View className="overflow-hidden rounded-2xl border border-neutral-200 bg-surface">
       {children}
     </View>
   );
@@ -349,23 +372,32 @@ function MenuSection({ children }: { children: ReactNode }) {
 function MenuItem({
   icon: IconComponent,
   label,
+  subtitle,
   onPress,
+  disabled = false,
   last = false,
 }: {
   icon: Icon;
   label: string;
+  subtitle?: string;
   onPress: () => void;
+  disabled?: boolean;
   last?: boolean;
 }) {
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={subtitle ? `${label}, ${subtitle}` : label}
+      accessibilityState={disabled ? { disabled: true } : undefined}
       className={`min-h-[56px] flex-row items-center px-4 active:bg-neutral-100 ${last ? "" : "border-b border-neutral-100"}`}
     >
       <IconComponent size={20} color={colors.primary[700]} />
       <Text className="ml-3 flex-1 font-sans-medium text-base text-neutral-900">{label}</Text>
+      {subtitle ? (
+        <Text className="mr-2 font-sans text-sm text-neutral-500">{subtitle}</Text>
+      ) : null}
       <ChevronRight size={19} color={colors.neutral[400]} />
     </Pressable>
   );

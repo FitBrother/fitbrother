@@ -2,6 +2,90 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light defaults for the color tokens; ThemeProvider swaps them at runtime (lib/theme/palette.ts). */
+:root {
+  --color-white: 255 255 255;
+  --color-black: 0 0 0;
+  --color-ink: 4 16 12;
+  --color-ink-soft: 10 31 23;
+  --color-canvas: 246 247 245;
+  --color-surface: 255 255 255;
+  --color-mist: 236 238 238;
+  --color-raised: 255 255 255;
+  --color-on-inverse: 255 255 255;
+  --color-primary-50: 233 252 245;
+  --color-primary-100: 198 247 230;
+  --color-primary-200: 143 239 205;
+  --color-primary-300: 75 229 174;
+  --color-primary-400: 6 213 159;
+  --color-primary-500: 5 183 137;
+  --color-primary-600: 4 168 126;
+  --color-primary-700: 3 130 102;
+  --color-primary-800: 2 98 77;
+  --color-primary-900: 1 69 55;
+  --color-calories-50: 233 252 245;
+  --color-calories-100: 198 247 230;
+  --color-calories-500: 6 213 159;
+  --color-calories-600: 4 168 126;
+  --color-neutral-50: 248 250 252;
+  --color-neutral-100: 241 245 249;
+  --color-neutral-200: 226 232 240;
+  --color-neutral-300: 203 213 225;
+  --color-neutral-400: 148 163 184;
+  --color-neutral-500: 100 116 139;
+  --color-neutral-600: 71 85 105;
+  --color-neutral-700: 51 65 85;
+  --color-neutral-800: 30 41 59;
+  --color-neutral-900: 4 16 12;
+  --color-danger-50: 254 242 242;
+  --color-danger-100: 254 226 226;
+  --color-danger-200: 254 202 202;
+  --color-danger-300: 252 165 165;
+  --color-danger-400: 248 113 113;
+  --color-danger-500: 239 68 68;
+  --color-danger-600: 220 38 38;
+  --color-danger-700: 185 28 28;
+  --color-danger-800: 153 27 27;
+  --color-danger-900: 127 29 29;
+  --color-success-50: 240 253 244;
+  --color-success-100: 220 252 231;
+  --color-success-200: 187 247 208;
+  --color-success-300: 134 239 172;
+  --color-success-400: 74 222 128;
+  --color-success-500: 34 197 94;
+  --color-success-600: 22 163 74;
+  --color-success-700: 21 128 61;
+  --color-success-800: 22 101 52;
+  --color-success-900: 20 83 45;
+  --color-warning-50: 255 251 235;
+  --color-warning-100: 254 243 199;
+  --color-warning-200: 253 230 138;
+  --color-warning-300: 252 211 77;
+  --color-warning-400: 251 191 36;
+  --color-warning-500: 245 158 11;
+  --color-warning-600: 217 119 6;
+  --color-warning-700: 180 83 9;
+  --color-warning-800: 146 64 14;
+  --color-warning-900: 120 53 15;
+  --color-protein-50: 255 241 242;
+  --color-protein-100: 255 228 230;
+  --color-protein-500: 232 80 107;
+  --color-protein-600: 209 51 85;
+  --color-carbs-50: 255 251 235;
+  --color-carbs-100: 254 243 199;
+  --color-carbs-500: 217 138 28;
+  --color-carbs-600: 184 111 18;
+  --color-fat-50: 245 243 255;
+  --color-fat-100: 237 233 254;
+  --color-fat-500: 122 91 224;
+  --color-fat-600: 100 66 201;
+  --color-streak-50: 255 247 237;
+  --color-streak-100: 255 237 213;
+  --color-streak-400: 251 146 60;
+  --color-streak-500: 249 115 22;
+  --color-streak-600: 234 88 12;
+}
+
 /* react-native-web renderiza TextInput como <input>/<textarea>, e o browser
    desenha seu próprio anel de foco por cima da borda que Input.tsx já troca
    para border-primary-400 no focus. Suprimir o anel deixa a borda do design

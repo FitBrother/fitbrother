@@ -107,7 +107,7 @@ export function BodyFatBlock({ onNext, onBack, chapter }: OnboardingBlockProps) 
               className={`min-h-[44px] min-w-[44px] items-center rounded-xl border p-2 ${
                 selectedBucket === bucket && !exactMode
                   ? "border-[1.5px] border-primary-400 bg-primary-50"
-                  : "border-neutral-200 bg-white"
+                  : "border-neutral-200 bg-surface"
               }`}
             >
               <BodyFatSilhouette sex={sex} bucket={bucket} selected={selectedBucket === bucket} />
@@ -150,7 +150,7 @@ export function BodyFatBlock({ onNext, onBack, chapter }: OnboardingBlockProps) 
                 onBlur={() => commitExact(exactText)}
                 onSubmitEditing={() => commitExact(exactText)}
                 keyboardType="decimal-pad"
-                className="w-20 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-center text-base font-sans-semibold text-neutral-800"
+                className="w-20 rounded-xl border border-neutral-200 bg-surface px-3 py-2 text-center text-base font-sans-semibold text-neutral-800"
                 style={{ fontVariant: ["tabular-nums"] }}
                 accessibilityLabel="% de gordura corporal exato"
               />

@@ -13,7 +13,7 @@ export function OnboardingGateSkeleton() {
   return (
     <SafeAreaView className="flex-1 bg-neutral-50">
       <View
-        className="mx-auto w-full max-w-[560px] flex-1 px-5 py-6 sm:my-8 sm:flex-none sm:rounded-2xl sm:bg-white sm:p-10"
+        className="mx-auto w-full max-w-[560px] flex-1 px-5 py-6 sm:my-8 sm:flex-none sm:rounded-2xl sm:bg-surface sm:p-10"
         style={shadows.card}
       >
         <View className="mb-3 flex-row gap-2.5">

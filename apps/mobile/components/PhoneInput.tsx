@@ -123,7 +123,7 @@ export function PhoneInput({ label, value, onChangeText, error }: PhoneInputProp
     <View className="w-full">
       {label && <Text className="mb-1.5 text-sm font-sans-medium text-neutral-700">{label}</Text>}
 
-      <View className={`h-[52px] flex-row items-center rounded-xl bg-white ${borderStyle}`}>
+      <View className={`h-[52px] flex-row items-center rounded-xl bg-surface ${borderStyle}`}>
         <View className="h-full flex-row items-center gap-1.5 border-r border-neutral-200 px-4">
           <Text className="text-lg">{flag}</Text>
           <Text

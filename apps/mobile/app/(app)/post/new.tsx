@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ChevronLeft, ImagePlus, X } from "lucide-react-native";
 import { randomUUID } from "expo-crypto";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
@@ -17,6 +17,7 @@ import { recortarFoto } from "@/lib/media/crop-image";
 import { FEED_PHOTO_ASPECT } from "@/lib/media/feed-photo";
 import { ENQUADRAMENTO_PADRAO, type Enquadramento } from "@/lib/media/crop";
 import { PhotoAdjuster } from "@/components/domain/PhotoAdjuster";
+import { PostCameraStep } from "@/components/domain/share/PostCameraStep";
 import { uploadPostImage } from "@/lib/storage";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/lib/toast/toast-context";
@@ -26,6 +27,7 @@ const NUM: { fontVariant: ["tabular-nums"] } = { fontVariant: ["tabular-nums"] }
 export default function NewPostScreen() {
   const router = useRouter();
   const { meal_id } = useLocalSearchParams<{ meal_id: string }>();
+  const [etapa, setEtapa] = useState<"camera" | "form">("camera");
   const [caption, setCaption] = useState("");
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [enquadramento, setEnquadramento] = useState<Enquadramento>(ENQUADRAMENTO_PADRAO);
@@ -41,11 +43,21 @@ export default function NewPostScreen() {
   // feed. `quality: 1` porque quem comprime é o recorte, no fim.
   async function pickPhoto() {
     const uri = await pickImage({ quality: 1 });
-    if (uri) {
-      setPhotoUri(uri);
-      setEnquadramento(ENQUADRAMENTO_PADRAO);
-    }
+    if (uri) escolherFoto(uri);
   }
+
+  function escolherFoto(uri: string) {
+    setPhotoUri(uri);
+    setEnquadramento(ENQUADRAMENTO_PADRAO);
+    setEtapa("form");
+  }
+
+  // Na web a câmera entrega um blob, que prende os bytes até ser revogado.
+  useEffect(() => {
+    if (!photoUri?.startsWith("blob:")) return;
+    return () => URL.revokeObjectURL(photoUri);
+  }, [photoUri]);
+
   const mealQuery = useQuery({
     queryKey: mealDetailKey(meal_id ?? ""),
     queryFn: () => getMeal(meal_id!),
@@ -95,6 +107,16 @@ export default function NewPostScreen() {
     }
   }
 
+  if (etapa === "camera") {
+    return (
+      <PostCameraStep
+        onFoto={escolherFoto}
+        onSemFoto={() => setEtapa("form")}
+        onFechar={() => router.back()}
+      />
+    );
+  }
+
   return (
     <SafeAreaView className="flex-1 bg-neutral-50 md:mx-auto md:w-full md:max-w-[640px]">
       <View className="flex-row items-center px-4 py-2">
@@ -125,7 +147,7 @@ export default function NewPostScreen() {
           maxLength={280}
           placeholder="Escreva uma legenda..."
           placeholderTextColor={colors.neutral[400]}
-          className="min-h-[112px] rounded-2xl border border-neutral-200 bg-white p-4 text-base font-sans text-neutral-800"
+          className="min-h-[112px] rounded-2xl border border-neutral-200 bg-surface p-4 text-base font-sans text-neutral-800"
           textAlignVertical="top"
         />
 
@@ -155,14 +177,14 @@ export default function NewPostScreen() {
             onPress={pickPhoto}
             accessibilityLabel="Adicionar foto"
             accessibilityRole="button"
-            className="min-h-[44px] flex-row items-center justify-center gap-2 rounded-2xl border border-dashed border-neutral-300 bg-white p-4"
+            className="min-h-[44px] flex-row items-center justify-center gap-2 rounded-2xl border border-dashed border-neutral-300 bg-surface p-4"
           >
             <ImagePlus size={20} color={colors.neutral[500]} />
             <Text className="font-sans-medium text-neutral-600">Adicionar foto (opcional)</Text>
           </Pressable>
         )}
 
-        <View className="rounded-2xl bg-white p-4">
+        <View className="rounded-2xl bg-surface p-4">
           <Text className="font-sans-semibold text-neutral-800">Snapshot de macros</Text>
           {meal ? (
             <>

@@ -19,15 +19,31 @@ import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { HomeSkeleton } from "@/components/domain/HomeSkeleton";
-import { queryClient } from "@/lib/query-client";
+import { LaunchHost } from "@/components/domain/LaunchHost";
+import { LaunchProvider } from "@/lib/launch/launch-context";
+import { removeWebLaunchSplash } from "@/lib/launch/web-splash";
+import { clearCacheOnSignOut, queryClient } from "@/lib/query-client";
+import { supabase } from "@/lib/supabase";
 import { installKeyboardScrollGuard } from "@/lib/pwa/keyboard-scroll-guard";
 import { registerServiceWorker } from "@/lib/pwa/register-service-worker";
 import { DialogProvider } from "@/lib/dialog/dialog-context";
+import { ConfirmMealProvider } from "@/lib/confirm-meal/confirm-meal-context";
 import { ToastProvider } from "@/lib/toast/toast-context";
+import { ThemeProvider, useTheme } from "@/lib/theme/theme-context";
 import "../global.css";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function ThemedStatusBar() {
+  const { scheme } = useTheme();
+  return <StatusBar style={scheme === "dark" ? "light" : "dark"} />;
+}
+
+function hideNativeSplash() {
+  SplashScreen.setOptions({ fade: true, duration: 200 });
+  SplashScreen.hideAsync().catch(() => {});
+  removeWebLaunchSplash();
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -41,11 +57,11 @@ export default function RootLayout() {
     SpaceGrotesk_700Bold,
   });
 
+  // Safety net: the launch screen normally hides the native splash once it has painted.
   useEffect(() => {
-    if (fontsLoaded) {
-      SplashScreen.hideAsync().catch(() => {});
-    }
-  }, [fontsLoaded]);
+    const id = setTimeout(hideNativeSplash, 4000);
+    return () => clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     registerServiceWorker();
@@ -53,12 +69,24 @@ export default function RootLayout() {
 
   useEffect(() => installKeyboardScrollGuard(), []);
 
-  // `null` aqui pintava uma tela branca no lugar do skeleton — invisível no
-  // nativo (escondida atrás da splash screen do SO), mas perceptível na web,
-  // onde o carregamento das Google Fonts pode levar um tempo visível. Os
-  // blocos do skeleton não têm texto, então não dependem de `fontsLoaded`.
-  if (!fontsLoaded) return <HomeSkeleton />;
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) =>
+      clearCacheOnSignOut(queryClient, event),
+    );
+    return () => data.subscription.unsubscribe();
+  }, []);
 
+  return (
+    <ThemeProvider>
+      <LaunchProvider armed={fontsLoaded}>
+        {fontsLoaded ? <AppTree /> : null}
+        <LaunchHost fontsLoaded={fontsLoaded} onShown={hideNativeSplash} />
+      </LaunchProvider>
+    </ThemeProvider>
+  );
+}
+
+function AppTree() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
@@ -67,8 +95,11 @@ export default function RootLayout() {
             {/* Dentro do Toast: um erro disparado a partir de um diálogo
                 precisa do toast já montado para ter onde aparecer. */}
             <DialogProvider>
-              <StatusBar style="dark" />
-              <Stack screenOptions={{ headerShown: false, animation: "fade" }} />
+              <ThemedStatusBar />
+              {/* At the root so onboarding can open the drawer that the (app) layout hosts. */}
+              <ConfirmMealProvider>
+                <Stack screenOptions={{ headerShown: false, animation: "fade" }} />
+              </ConfirmMealProvider>
             </DialogProvider>
           </ToastProvider>
         </QueryClientProvider>
