@@ -24,7 +24,7 @@ Os preços são em reais (BRL) e o valor total é mostrado antes de você confir
 
 ## 2. Período de teste
 
-[PREENCHER: dias de teste gratuito, ou remover esta seção se não houver teste.]
+Novos assinantes têm **7 dias de teste gratuito**.
 
 - É necessário informar um cartão para iniciar o teste.
 - Se você não cancelar até o fim do período de teste, a primeira cobrança acontece automaticamente.

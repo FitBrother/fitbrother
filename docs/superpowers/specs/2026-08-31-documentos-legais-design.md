@@ -17,7 +17,7 @@ exportação, exclusão com purga em D+30, retenção de áudio de 30 dias. O qu
 
 | Decisão | Escolha |
 |---|---|
-| Controlador | Pedro de Oliveira Britto — `pedro@fitbrother.app` (PF, sem CPF público) |
+| Controlador | Juan Pablo Santana Macedo — `pedro@fitbrother.app` (PF, sem CPF público) |
 | Idade mínima | 18+ |
 | Documentos | Privacidade, Termos, Exclusão de dados, Aviso de saúde/IA, Cookies |
 | Fonte da verdade | Markdown versionado no git |

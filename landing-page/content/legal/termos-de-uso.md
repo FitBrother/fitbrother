@@ -87,7 +87,7 @@ Como os dados são enviados a esses provedores está descrito na [Política de P
 
 ## 8. Preço
 
-O FitBrother é oferecido mediante **assinatura paga**, mensal ou anual, com renovação automática até o cancelamento. [PREENCHER: período de teste gratuito, se houver.]
+O FitBrother é oferecido mediante **assinatura paga**, mensal ou anual, com renovação automática até o cancelamento. Novos assinantes têm 7 dias de teste gratuito.
 
 - Preços, renovação, cancelamento, direito de arrependimento e reembolso estão descritos em [Assinatura, cancelamento e reembolso](/assinatura-e-reembolso), que integra estes Termos.
 - Os pagamentos são processados pela Stripe.

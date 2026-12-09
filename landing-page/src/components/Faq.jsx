@@ -24,7 +24,7 @@ const faqs = [
   },
   {
     q: 'Quanto custa?',
-    a: 'O FitBrother é uma assinatura: R$ 30 por mês ou R$ 200 por ano, com renovação automática. [PREENCHER: período de teste grátis, se houver.] Detalhes em Assinatura e reembolso.',
+    a: 'O FitBrother é uma assinatura: R$ 30 por mês ou R$ 200 por ano, com renovação automática. Novos assinantes têm 7 dias de teste grátis. Detalhes em Assinatura e reembolso.',
   },
   {
     q: 'Como cancelo a assinatura?',
