@@ -40,7 +40,8 @@ const BRO_LINE: Record<BillingInterval, string> = {
 };
 
 function brl(value: number): string {
-  return `R$ ${value}`;
+  const text = Number.isInteger(value) ? String(value) : value.toFixed(2).replace(".", ",");
+  return `R$ ${text}`;
 }
 
 interface PlanCardProps {
