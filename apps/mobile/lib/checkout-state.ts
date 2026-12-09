@@ -9,3 +9,7 @@ export function checkoutErrorMessage(code: string): string {
 export function parseInterval(raw: string | string[] | undefined): BillingInterval | null {
   return raw === "month" || raw === "year" ? raw : null;
 }
+
+export function parseTrial(raw: string | string[] | undefined): boolean {
+  return raw !== "0";
+}

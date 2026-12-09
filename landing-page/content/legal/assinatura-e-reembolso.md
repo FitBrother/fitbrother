@@ -24,6 +24,7 @@ Os preços são em reais (BRL) e o valor total é mostrado antes de você confir
 
 Novos assinantes têm **7 dias de teste gratuito**.
 
+- O teste é opcional: se preferir, você pode assinar direto, sem teste, e a cobrança começa na hora.
 - É necessário informar um cartão para iniciar o teste.
 - Se você não cancelar até o fim do período de teste, a primeira cobrança acontece automaticamente.
 - O teste vale uma vez por conta e uma vez por cartão. Quem já usou o teste com o mesmo cartão é cobrado desde o início.

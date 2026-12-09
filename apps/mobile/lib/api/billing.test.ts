@@ -22,6 +22,17 @@ describe("checkout api", () => {
     expect(JSON.parse(String(mockAuthedFetch.mock.calls[0]![1]!.body))).toEqual({
       interval: "month",
       ui: "hosted",
+      trial: true,
+    });
+  });
+
+  test("checkout can opt out of the trial", async () => {
+    mockAuthedFetch.mockReturnValue(reply({ url: "https://c.test/s" }));
+    await createCheckout("year", false);
+    expect(JSON.parse(String(mockAuthedFetch.mock.calls[0]![1]!.body))).toEqual({
+      interval: "year",
+      ui: "hosted",
+      trial: false,
     });
   });
 
@@ -36,6 +47,7 @@ describe("checkout api", () => {
     expect(JSON.parse(String(mockAuthedFetch.mock.calls[0]![1]!.body))).toEqual({
       interval: "year",
       ui: "embedded",
+      trial: true,
     });
   });
 

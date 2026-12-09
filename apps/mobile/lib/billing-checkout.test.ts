@@ -11,4 +11,8 @@ describe("embedded checkout routing", () => {
   test("builds the checkout href", () => {
     expect(checkoutHref("year")).toBe("/checkout?interval=year");
   });
+
+  test("flags a checkout without trial", () => {
+    expect(checkoutHref("month", false)).toBe("/checkout?interval=month&trial=0");
+  });
 });

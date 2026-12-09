@@ -56,7 +56,7 @@ export default function PaywallScreen() {
     <PaywallFrame>
       <PlanChoice
         pending={pending}
-        onSubscribe={(interval) => void startCheckout(interval)}
+        onSubscribe={(interval, trial) => void startCheckout(interval, trial)}
         subtitle={
           trialEligible
             ? "Experimente tudo por 7 dias grátis e escolha o plano que cabe na sua rotina."

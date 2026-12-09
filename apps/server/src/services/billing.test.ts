@@ -193,6 +193,14 @@ describe("createCheckout", () => {
     expect(p.customer_email).toBeUndefined();
   });
 
+  it("skips the trial when the user opts out of it", async () => {
+    const m = makeDeps(row());
+    await createCheckout(USER, null, "year", "hosted", m.deps, false);
+    expect(
+      (m.sessionsCreate.mock.calls[0]![0] as Params).subscription_data.trial_period_days,
+    ).toBeUndefined();
+  });
+
   it("adds the trial only when configured and never subscribed before", async () => {
     const first = makeDeps(row());
     await createCheckout(USER, null, "month", "hosted", first.deps);

@@ -14,20 +14,26 @@ async function json<T>(path: string, init?: RequestInit): Promise<T> {
   return body;
 }
 
-const requestCheckout = (interval: BillingInterval, ui: CheckoutUi) =>
+const requestCheckout = (interval: BillingInterval, ui: CheckoutUi, trial: boolean) =>
   json<CheckoutResponse>("/billing/checkout", {
     method: "POST",
-    body: JSON.stringify({ interval, ui }),
+    body: JSON.stringify({ interval, ui, trial }),
   });
 
-export async function createCheckout(interval: BillingInterval): Promise<{ url: string }> {
-  const response = await requestCheckout(interval, "hosted");
+export async function createCheckout(
+  interval: BillingInterval,
+  trial = true,
+): Promise<{ url: string }> {
+  const response = await requestCheckout(interval, "hosted", trial);
   if (!("url" in response)) throw new Error("checkout_without_url");
   return { url: response.url };
 }
 
-export async function createEmbeddedCheckout(interval: BillingInterval): Promise<string> {
-  const response = await requestCheckout(interval, "embedded");
+export async function createEmbeddedCheckout(
+  interval: BillingInterval,
+  trial = true,
+): Promise<string> {
+  const response = await requestCheckout(interval, "embedded", trial);
   if (!("client_secret" in response)) throw new Error("checkout_without_client_secret");
   return response.client_secret;
 }
