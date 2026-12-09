@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Minus, Plus, Trash2 } from "lucide-react-native";
-import type { FoodSuggestion, Macros, Unit } from "@fitbrother/shared";
+import type { FoodEstimate, FoodSuggestion, Macros, Unit } from "@fitbrother/shared";
 import { Button } from "@/components/Button";
 import { colors } from "@/lib/colors";
 import { canDecreaseQuantity, quickAmounts, stepQuantity } from "@/lib/quantity-step";
@@ -20,6 +20,7 @@ type Props = {
   onClose: () => void;
   onRemove: () => void;
   onSelectSuggestion: (s: FoodSuggestion) => void;
+  onSelectEstimate?: (e: FoodEstimate) => void;
   onChangeDescription: (t: string) => void;
   onChangeQuantity: (q: number) => void;
   onChangeUnit: (u: Unit) => void;
@@ -30,6 +31,7 @@ type Props = {
 function macrosLabel(item: ItemDraft): string {
   if (item.link.mode === "none") return "Informe os macros";
   if (item.adjusted) return "Ajustado manualmente";
+  if (item.aiEstimated) return "Estimado por IA. Confira os valores";
   return item.link.mode === "food"
     ? "Calculado pelo catálogo"
     : "Proporcional ao registro original";
@@ -61,6 +63,7 @@ export function ItemEditorBody({
   onClose,
   onRemove,
   onSelectSuggestion,
+  onSelectEstimate,
   onChangeDescription,
   onChangeQuantity,
   onChangeUnit,
@@ -83,7 +86,9 @@ export function ItemEditorBody({
         <Text className="font-sans-medium text-xs text-neutral-500">Alimento</Text>
         {item.link.mode === "food" ? (
           <View className="rounded-full bg-neutral-900 px-2 py-0.5">
-            <Text className="font-sans-bold text-[10px] text-on-inverse">TACO</Text>
+            <Text className="font-sans-bold text-[10px] text-on-inverse">
+              {item.aiEstimated ? "IA" : "TACO"}
+            </Text>
           </View>
         ) : null}
       </View>
@@ -91,6 +96,7 @@ export function ItemEditorBody({
         value={item.description}
         onChangeText={onChangeDescription}
         onSelect={onSelectSuggestion}
+        onSelectEstimate={onSelectEstimate}
         autoFocus={!item.id && item.description === ""}
       />
 
@@ -209,7 +215,9 @@ export function ItemEditorBody({
             <Pressable
               onPress={onResetCatalog}
               accessibilityRole="button"
-              accessibilityLabel="Voltar ao catálogo"
+              accessibilityLabel={
+                item.aiEstimated ? "Voltar à estimativa da IA" : "Voltar ao catálogo"
+              }
               className="min-h-[44px] items-center justify-center pl-2"
             >
               <Text className="font-sans-semibold text-sm text-primary-700">

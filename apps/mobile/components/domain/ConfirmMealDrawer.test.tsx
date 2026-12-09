@@ -28,6 +28,9 @@ jest.mock("@/lib/hooks/useDailySummary", () => ({
     return mockSummary;
   },
 }));
+jest.mock("@/lib/hooks/useEstimateFood", () => ({
+  useEstimateFood: () => ({ state: "idle", run: jest.fn(), reset: jest.fn() }),
+}));
 jest.mock("@/lib/hooks/useFoodSuggestions", () => ({
   useFoodSuggestions: () => ({ data: [], isLoading: false }),
 }));

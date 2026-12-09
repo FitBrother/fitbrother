@@ -1,4 +1,4 @@
-import type { MealExtraction, InsightContent } from "../schemas.js";
+import type { MealExtraction, InsightContent, FoodEstimate } from "../schemas.js";
 import type { CoachContext } from "../coach/types.js";
 
 /**
@@ -11,6 +11,10 @@ export interface LLMProvider {
   readonly name: "gemini" | "openai";
   extractMeal(input: { text: string; locale: string; context: CoachContext }): Promise<{
     output: MealExtraction;
+    usage: { inputTokens: number; outputTokens: number; costCents: number };
+  }>;
+  estimateFood(input: { query: string; locale: string }): Promise<{
+    output: FoodEstimate | null;
     usage: { inputTokens: number; outputTokens: number; costCents: number };
   }>;
   generateInsight(input: {

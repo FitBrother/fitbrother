@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Modal } from "react-native";
 
+jest.mock("@/lib/hooks/useEstimateFood", () => ({
+  useEstimateFood: () => ({ state: "idle", run: jest.fn(), reset: jest.fn() }),
+}));
 jest.mock("@/lib/hooks/useFoodSuggestions", () => ({
   useFoodSuggestions: jest.fn(),
 }));
@@ -83,5 +86,38 @@ describe("ItemEditorBody", () => {
     expect(screen.queryByTestId("item-editor-scroll")).toBeNull();
     expect(screen.getByDisplayValue("Arroz cozido")).toBeTruthy();
     expect(screen.getByText("Concluir item")).toBeTruthy();
+  });
+
+  test("an AI-estimated item shows the IA badge and asks the user to check the values", () => {
+    const aiItem: ItemDraft = {
+      ...item,
+      aiEstimated: true,
+      link: {
+        mode: "food",
+        food: {
+          kcal_per_100g: 128,
+          protein_per_100g: 2.5,
+          carbs_per_100g: 28,
+          fat_per_100g: 0.2,
+          serving_grams: null,
+        },
+      },
+    };
+    render(
+      <ItemEditorBody
+        item={aiItem}
+        onClose={jest.fn()}
+        onRemove={jest.fn()}
+        onSelectSuggestion={jest.fn()}
+        onChangeDescription={jest.fn()}
+        onChangeQuantity={jest.fn()}
+        onChangeUnit={jest.fn()}
+        onChangeMacro={jest.fn()}
+        onResetCatalog={jest.fn()}
+      />,
+    );
+    expect(screen.getByText("IA")).toBeTruthy();
+    expect(screen.queryByText("TACO")).toBeNull();
+    expect(screen.getByText("Estimado por IA. Confira os valores")).toBeTruthy();
   });
 });

@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { ActivityIndicator } from "react-native";
-import type { FoodSuggestion } from "@fitbrother/shared";
+import type { FoodEstimate, FoodSuggestion } from "@fitbrother/shared";
 
 jest.mock("@/lib/hooks/useFoodSuggestions", () => ({
   useFoodSuggestions: jest.fn(),
 }));
+jest.mock("@/lib/hooks/useEstimateFood", () => ({
+  useEstimateFood: jest.fn(),
+}));
 
+import { useEstimateFood, type EstimateState } from "@/lib/hooks/useEstimateFood";
 import { useFoodSuggestions } from "@/lib/hooks/useFoodSuggestions";
 import { FoodAutocomplete } from "./FoodAutocomplete";
 
@@ -57,17 +61,44 @@ const mockHook = (r: HookResult) =>
     ...r,
   } as unknown as ReturnType<typeof useFoodSuggestions>);
 
-function setup(value = "") {
+const estimateRun = jest.fn<(term: string) => Promise<FoodEstimate | null>>();
+const estimateReset = jest.fn();
+const mockEstimate = (state: EstimateState = "idle") =>
+  jest.mocked(useEstimateFood).mockReturnValue({ state, run: estimateRun, reset: estimateReset });
+
+const ESTIMATE: FoodEstimate = {
+  name: "Pão de queijo",
+  serving_label: "unidade",
+  serving_grams: 30,
+  kcal_per_100g: 330,
+  protein_per_100g: 5,
+  carbs_per_100g: 34,
+  fat_per_100g: 19,
+};
+
+function setup(value = "", withEstimate = false) {
   const onSelect = jest.fn();
+  const onSelectEstimate = jest.fn();
   const onChangeText = jest.fn();
-  render(<FoodAutocomplete value={value} onChangeText={onChangeText} onSelect={onSelect} />);
+  render(
+    <FoodAutocomplete
+      value={value}
+      onChangeText={onChangeText}
+      onSelect={onSelect}
+      onSelectEstimate={withEstimate ? onSelectEstimate : undefined}
+    />,
+  );
   const input = screen.getByLabelText("Descrição do item");
-  return { onSelect, onChangeText, input };
+  return { onSelect, onSelectEstimate, onChangeText, input };
 }
 
 describe("FoodAutocomplete", () => {
   beforeEach(() => {
     jest.mocked(useFoodSuggestions).mockReset();
+    jest.mocked(useEstimateFood).mockReset();
+    estimateRun.mockReset();
+    estimateReset.mockReset();
+    mockEstimate();
   });
 
   test("focused and empty shows recents", () => {
@@ -233,5 +264,138 @@ describe("FoodAutocomplete", () => {
     });
     expect(screen.queryByTestId("food-suggestions")).toBeNull();
     jest.useRealTimers();
+  });
+
+  describe("estimate with AI", () => {
+    const AI_LABEL = "Estimar “pão de queijo” com IA";
+
+    test("is offered after the rows when the search finished", () => {
+      mockHook({ data: [base], isLoading: false });
+      const { input } = setup("pão de queijo", true);
+      fireEvent(input, "focus");
+      expect(screen.getByText("Arroz, tipo 1, cozido")).toBeTruthy();
+      expect(screen.getByText("Não é nenhum destes?")).toBeTruthy();
+      expect(
+        screen.getByText("Não está na nossa base oficial (TACO). Estimar “pão de queijo” com IA"),
+      ).toBeTruthy();
+      expect(screen.getByLabelText(AI_LABEL)).toBeTruthy();
+    });
+
+    test("is also offered when the catalog has no result", () => {
+      mockHook({ data: [], isLoading: false });
+      const { input } = setup("pão de queijo", true);
+      fireEvent(input, "focus");
+      expect(screen.getByText("Não achamos “pão de queijo” no catálogo")).toBeTruthy();
+      expect(screen.getByLabelText(AI_LABEL)).toBeTruthy();
+    });
+
+    test.each([
+      ["under 2 letters", "p", { data: undefined, isLoading: false }],
+      ["while the search is loading", "pão", { data: undefined, isLoading: true }],
+      [
+        "while the debounce is pending",
+        "pão",
+        { data: [base], isLoading: false, isSettled: false },
+      ],
+      ["when the search failed", "pão", { data: undefined, isLoading: false, isError: true }],
+    ])("is hidden %s", (_n, term, hook) => {
+      mockHook(hook);
+      const { input } = setup(term, true);
+      fireEvent(input, "focus");
+      expect(screen.queryByTestId("ai-estimate-panel")).toBeNull();
+    });
+
+    test("is hidden when the parent does not handle estimates", () => {
+      mockHook({ data: [base], isLoading: false });
+      const { input } = setup("pão de queijo");
+      fireEvent(input, "focus");
+      expect(screen.queryByTestId("ai-estimate-panel")).toBeNull();
+    });
+
+    test("tapping runs the estimate and hands the result to the parent", async () => {
+      estimateRun.mockResolvedValue(ESTIMATE);
+      mockHook({ data: [], isLoading: false });
+      const { input, onSelectEstimate } = setup("pão de queijo", true);
+      fireEvent(input, "focus");
+
+      await act(async () => {
+        fireEvent.press(screen.getByLabelText(AI_LABEL));
+      });
+
+      expect(estimateRun).toHaveBeenCalledWith("pão de queijo");
+      expect(onSelectEstimate).toHaveBeenCalledWith(ESTIMATE);
+      expect(screen.queryByTestId("food-suggestions")).toBeNull();
+    });
+
+    test("a failed run does not call the parent", async () => {
+      estimateRun.mockResolvedValue(null);
+      mockHook({ data: [], isLoading: false });
+      const { input, onSelectEstimate } = setup("pão de queijo", true);
+      fireEvent(input, "focus");
+
+      await act(async () => {
+        fireEvent.press(screen.getByLabelText(AI_LABEL));
+      });
+
+      expect(onSelectEstimate).not.toHaveBeenCalled();
+    });
+
+    test("pending keeps the panel open even after the input blurs", () => {
+      jest.useFakeTimers();
+      mockEstimate("pending");
+      mockHook({ data: [], isLoading: false });
+      const { input } = setup("pão de queijo", true);
+      fireEvent(input, "focus");
+      fireEvent(input, "blur");
+      act(() => {
+        jest.advanceTimersByTime(300);
+      });
+      expect(screen.getByText("Estimando “pão de queijo” com IA…")).toBeTruthy();
+      expect(screen.queryByLabelText(AI_LABEL)).toBeNull();
+      jest.useRealTimers();
+    });
+
+    test("unrecognized food explains it and keeps a free-text way out", () => {
+      mockEstimate("unrecognized");
+      mockHook({ data: [], isLoading: false });
+      const { input } = setup("asdfgh", true);
+      fireEvent(input, "focus");
+      expect(screen.getByText("Não reconheci “asdfgh” como alimento")).toBeTruthy();
+      fireEvent.press(screen.getByLabelText("Usar “asdfgh” mesmo assim"));
+      expect(estimateReset).toHaveBeenCalled();
+    });
+
+    test("quota exceeded says so and offers free text only", () => {
+      mockEstimate("quota");
+      mockHook({ data: [], isLoading: false });
+      const { input } = setup("pão de queijo", true);
+      fireEvent(input, "focus");
+      expect(screen.getByText("Você atingiu o limite de estimativas com IA de hoje")).toBeTruthy();
+      expect(screen.queryByLabelText("Tentar de novo")).toBeNull();
+      expect(screen.getByLabelText("Usar “pão de queijo” mesmo assim")).toBeTruthy();
+    });
+
+    test("generic error offers retry, which runs the estimate again", async () => {
+      estimateRun.mockResolvedValue(null);
+      mockEstimate("error");
+      mockHook({ data: [], isLoading: false });
+      const { input } = setup("pão de queijo", true);
+      fireEvent(input, "focus");
+      expect(screen.getByText("Não foi possível estimar agora")).toBeTruthy();
+
+      await act(async () => {
+        fireEvent.press(screen.getByLabelText("Tentar de novo"));
+      });
+
+      expect(estimateRun).toHaveBeenCalledWith("pão de queijo");
+    });
+
+    test("typing again resets a previous AI answer", () => {
+      mockHook({ data: [], isLoading: false });
+      const { input } = setup("pão de queijo", true);
+      fireEvent(input, "focus");
+      fireEvent.changeText(input, "pão de queijo mineiro");
+      expect(estimateReset).toHaveBeenCalled();
+    });
   });
 });

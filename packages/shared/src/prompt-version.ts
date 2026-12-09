@@ -11,3 +11,6 @@ export const LLM_PROMPT_VERSION = "v3";
 // v2 (M18): prompt de insight passa a incluir CoachContext.
 // v3: análise concorda o gênero com `tratamento`.
 export const INSIGHT_PROMPT_VERSION = "v3";
+
+// Entra no hash do cache de estimativa de alimento fora da TACO. Bumpar invalida só ele.
+export const FOOD_ESTIMATE_PROMPT_VERSION = "v1";

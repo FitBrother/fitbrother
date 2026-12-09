@@ -57,6 +57,9 @@ jest.mock("@/lib/dialog/dialog-context", () => ({
 }));
 jest.mock("@/lib/toast/toast-context", () => ({ useToast: () => mockToast }));
 jest.mock("@/lib/profile/profile-context", () => ({ useProfile: () => mockProfile }));
+jest.mock("@/lib/hooks/useEstimateFood", () => ({
+  useEstimateFood: () => ({ state: "idle", run: jest.fn(), reset: jest.fn() }),
+}));
 jest.mock("@/lib/hooks/useFoodSuggestions", () => ({ useFoodSuggestions: jest.fn() }));
 jest.mock("@/lib/storage", () => ({ getPostImageSignedUrl: jest.fn() }));
 jest.mock("@/components/WheelPicker", () => {

@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Search, Sparkles } from "lucide-react-native";
-import type { FoodSuggestion, Macros, MealResponse, Unit } from "@fitbrother/shared";
+import type { FoodEstimate, FoodSuggestion, Macros, MealResponse, Unit } from "@fitbrother/shared";
 import { draftFromSavedItem } from "@/lib/meal-item-draft";
 import { buildMealPatch, invalidItemIndexes } from "@/lib/meal-patch";
 import { draftSignature, sameMinute, sumMacros } from "@/lib/meal-editor-state";
@@ -297,6 +297,11 @@ export function MealEditor({ meal }: Props) {
           type: "select_suggestion",
           index,
           suggestion,
+        }))}
+        onSelectEstimate={onOpenItem((index, estimate: FoodEstimate) => ({
+          type: "select_estimate",
+          index,
+          estimate,
         }))}
         onChangeDescription={onOpenItem((index, description: string) => ({
           type: "change_description",

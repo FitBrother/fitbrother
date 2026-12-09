@@ -1,5 +1,6 @@
-import type { FoodSuggestion, Macros, Unit } from "@fitbrother/shared";
+import type { FoodEstimate, FoodSuggestion, Macros, Unit } from "@fitbrother/shared";
 import {
+  applyAiEstimate,
   applySuggestion,
   changeDescription,
   changeMacro,
@@ -14,6 +15,7 @@ export type EditMealState = { items: ItemDraft[]; dirty: boolean; dirtyBeforeDra
 export type EditMealAction =
   | { type: "init"; items: ItemDraft[] }
   | { type: "select_suggestion"; index: number; suggestion: FoodSuggestion }
+  | { type: "select_estimate"; index: number; estimate: FoodEstimate }
   | { type: "change_quantity"; index: number; quantity: number }
   | { type: "change_unit"; index: number; unit: Unit }
   | { type: "change_macro"; index: number; patch: Partial<Macros> }
@@ -46,6 +48,8 @@ export function editMealReducer(state: EditMealState, action: EditMealAction): E
       return { items: action.items, dirty: false };
     case "select_suggestion":
       return mapItem(state, action.index, (d) => applySuggestion(d, action.suggestion));
+    case "select_estimate":
+      return mapItem(state, action.index, (d) => applyAiEstimate(d, action.estimate));
     case "change_quantity":
       return mapItem(state, action.index, (d) => changeQuantity(d, action.quantity));
     case "change_unit":
