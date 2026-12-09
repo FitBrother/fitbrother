@@ -1,7 +1,7 @@
 ---
 title: Assinatura, cancelamento e reembolso
 slug: assinatura-e-reembolso
-updated: [PREENCHER: data de publicação]
+updated: 2026-12-08
 version: v1.0
 ---
 
@@ -9,7 +9,7 @@ version: v1.0
 
 > **RASCUNHO — não publicar antes de preencher todos os campos `[PREENCHER]` e `[DEFINIR]` e de passar por revisão jurídica.**
 
-**Vigente desde:** [PREENCHER: data de publicação]
+**Vigente desde:** 8 de dezembro de 2026
 
 Esta página explica como funciona a assinatura paga do **FitBrother**, operado por **Juan Pablo Santana Macedo**, contato **pedro@fitbrother.app**. Ela integra os [Termos de Uso](/termos).
 
@@ -50,7 +50,7 @@ Você cancela quando quiser, sem precisar falar com ninguém:
 
 Também é possível pedir o cancelamento por e-mail, em **pedro@fitbrother.app**.
 
-[DEFINIR: o cancelamento vale ao fim do período já pago (com acesso até lá) ou imediatamente? Deixar igual à configuração do Customer Portal no Stripe.]
+O cancelamento vale **ao fim do período já pago**: você continua com acesso até lá e não há nova cobrança. Se cancelar durante o teste gratuito, o acesso segue até o fim dos 7 dias.
 
 Excluir a sua conta também cancela a assinatura. Veja [Exclusão de dados](/exclusao-de-dados).
 
