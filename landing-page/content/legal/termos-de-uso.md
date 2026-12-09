@@ -1,14 +1,14 @@
 ---
 title: Termos de Uso
 slug: termos
-updated: 2026-08-31
-version: v1.0
+updated: 2026-12-08
+version: v1.1
 ---
 
 # Termos de Uso
 
-**Vigente desde:** 31 de agosto de 2026
-**Versão:** v1.0
+**Vigente desde:** 8 de dezembro de 2026
+**Versão:** v1.1
 
 Estes Termos regem o uso do FitBrother. Ao criar uma conta, você concorda com eles. Se não concordar, não use o serviço.
 

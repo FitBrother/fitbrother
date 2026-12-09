@@ -1,14 +1,14 @@
 ---
 title: Política de Privacidade
 slug: privacidade
-updated: 2026-08-31
-version: v1.0
+updated: 2026-12-08
+version: v1.1
 ---
 
 # Política de Privacidade
 
-**Vigente desde:** 31 de agosto de 2026
-**Versão:** v1.0
+**Vigente desde:** 8 de dezembro de 2026
+**Versão:** v1.1
 
 ## Em resumo
 
