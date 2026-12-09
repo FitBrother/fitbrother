@@ -76,6 +76,17 @@ Cadastre um endpoint em <https://dashboard.stripe.com/workbench/webhooks> aponta
 - [apps/server/src/services/stripe-webhook.ts](apps/server/src/services/stripe-webhook.ts) e [apps/server/src/routes/stripe-webhook.ts](apps/server/src/routes/stripe-webhook.ts): webhook idempotente.
 - [supabase/migrations/0080_stripe_billing.sql](supabase/migrations/0080_stripe_billing.sql): schema e RLS.
 
+### Migração de conta Stripe (PF → ME)
+
+Se der para converter a mesma conta, nada muda. Se for conta nova:
+
+1. Peça ao suporte do Stripe a migração dos clientes e cartões (os `cus_` e `pm_` mudam).
+2. Recrie produto e preços e troque `SAM_STRIPE_SECRET_KEY`, `SAM_STRIPE_WEBHOOK_SECRET`, `SAM_STRIPE_PRICE_*` e `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY`.
+3. Recrie as assinaturas ativas na conta nova com `metadata.user_id`, alinhando a próxima cobrança para ninguém pagar duas vezes.
+4. `stripe_customer_id` antigo se autocorrige: o checkout cria um cliente novo quando o id não existe na conta, e o portal responde `no_customer`.
+5. Linhas `plan = 'pro'` com `provider_subscription_id` da conta antiga ficam como assinadas até o webhook da conta nova sobrescrever; confira antes de desligar a conta antiga.
+6. `trial_fingerprints` provavelmente não vale entre contas (o fingerprint do cartão é por conta): confirme com o suporte.
+
 ### Cartões de teste (modo teste)
 
 - Sucesso: `4242 4242 4242 4242`
