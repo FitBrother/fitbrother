@@ -178,7 +178,7 @@ Exigimos que esses prestadores mantenham medidas de segurança compatíveis e tr
 | Histórico corporal e de metas | Enquanto a conta existir, em formato append-only |
 | Conta excluída a pedido | **30 dias** até a eliminação definitiva |
 | Identificador do cartão usado no teste gratuito | Mantido após a exclusão da conta, sem vínculo com você, para impedir novo teste com o mesmo cartão |
-| Dados fiscais e de cobrança | [PREENCHER: prazo legal aplicável] |
+| Dados fiscais e de cobrança | Pelo prazo exigido em lei |
 | Registros de auditoria | Após a exclusão, mantemos traço operacional mínimo, sem vínculo com você |
 | Dados sob obrigação legal | Pelo prazo exigido em lei |
 

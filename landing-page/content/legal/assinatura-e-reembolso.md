@@ -7,8 +7,6 @@ version: v1.0
 
 # Assinatura, cancelamento e reembolso
 
-> **RASCUNHO — não publicar antes de preencher todos os campos `[PREENCHER]` e `[DEFINIR]` e de passar por revisão jurídica.**
-
 **Vigente desde:** 8 de dezembro de 2026
 
 Esta página explica como funciona a assinatura paga do **FitBrother**, operado por **Juan Pablo Santana Macedo**, contato **pedro@fitbrother.app**. Ela integra os [Termos de Uso](/termos).
