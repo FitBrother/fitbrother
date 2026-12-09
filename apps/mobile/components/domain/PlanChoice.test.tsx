@@ -7,8 +7,8 @@ describe("PlanChoice", () => {
     const { getByText, getByLabelText } = render(
       <PlanChoice pending={false} onSubscribe={() => {}} />,
     );
-    expect(getByText("R$ 20/mês")).toBeTruthy();
-    expect(getByText("Economize 33%")).toBeTruthy();
+    expect(getByText("R$ 16,67/mês")).toBeTruthy();
+    expect(getByText("Economize 44%")).toBeTruthy();
     expect(getByLabelText(/Plano anual/).props.accessibilityState).toMatchObject({ checked: true });
   });
 

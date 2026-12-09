@@ -73,6 +73,23 @@ function priceFor(interval: BillingInterval): string {
   return price;
 }
 
+async function listSubscriptionsOrNull(
+  stripe: Stripe,
+  customerId: string,
+): Promise<Stripe.Subscription[] | null> {
+  try {
+    const page = await stripe.subscriptions.list({
+      customer: customerId,
+      status: "all",
+      limit: 10,
+    });
+    return page.data;
+  } catch (err) {
+    if (isResourceMissing(err)) return null;
+    throw err;
+  }
+}
+
 export async function createCheckout(
   userId: string,
   email: string | null,
@@ -88,15 +105,15 @@ export async function createCheckout(
 
   let customerId = row?.stripe_customer_id ?? null;
   if (customerId) {
-    const existing = await deps.stripe.subscriptions.list({
-      customer: customerId,
-      status: "all",
-      limit: 10,
-    });
-    if (existing.data.some((sub) => LIVE_STATUSES.has(sub.status))) {
+    // A customer id from another Stripe account no longer exists: create a fresh one.
+    const existing = await listSubscriptionsOrNull(deps.stripe, customerId);
+    if (!existing) {
+      customerId = null;
+    } else if (existing.some((sub) => LIVE_STATUSES.has(sub.status))) {
       throw new BillingError("already_subscribed");
     }
-  } else {
+  }
+  if (!customerId) {
     const customer = await deps.stripe.customers.create({
       ...(email ? { email } : {}),
       metadata: { user_id: userId },
@@ -157,11 +174,16 @@ export async function createPortalUrl(
 ): Promise<string> {
   const row = await deps.store.getRow(userId);
   if (!row?.stripe_customer_id) throw new BillingError("no_customer");
-  const session = await deps.stripe.billingPortal.sessions.create({
-    customer: row.stripe_customer_id,
-    return_url: `${env.APP_URL}/billing-return?status=portal`,
-  });
-  return session.url;
+  try {
+    const session = await deps.stripe.billingPortal.sessions.create({
+      customer: row.stripe_customer_id,
+      return_url: `${env.APP_URL}/billing-return?status=portal`,
+    });
+    return session.url;
+  } catch (err) {
+    if (isResourceMissing(err)) throw new BillingError("no_customer");
+    throw err;
+  }
 }
 
 export async function getSubscription(

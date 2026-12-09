@@ -257,6 +257,27 @@ describe("createCheckout", () => {
     expect(m.sessionsCreate).toHaveBeenCalledTimes(1);
   });
 
+  it("recreates the customer when the saved id belongs to another Stripe account", async () => {
+    const m = makeDeps(row({ stripe_customer_id: "cus_other_account" }));
+    m.subscriptionsList.mockRejectedValueOnce({ code: "resource_missing" });
+    await createCheckout(USER, "a@b.co", "month", "hosted", m.deps);
+    expect(m.customersCreate).toHaveBeenCalledWith({
+      email: "a@b.co",
+      metadata: { user_id: USER },
+    });
+    expect(m.saveCustomerId).toHaveBeenCalledWith(USER, "cus_new");
+    expect(m.sessionsCreate.mock.calls[0]![0]).toMatchObject({ customer: "cus_new" });
+  });
+
+  it("propagates other Stripe errors while checking the saved customer", async () => {
+    const m = makeDeps(row({ stripe_customer_id: "cus_old" }));
+    m.subscriptionsList.mockRejectedValueOnce({ code: "rate_limit" });
+    await expect(createCheckout(USER, null, "month", "hosted", m.deps)).rejects.toMatchObject({
+      code: "rate_limit",
+    });
+    expect(m.customersCreate).not.toHaveBeenCalled();
+  });
+
   it("does not list subscriptions for a brand-new customer", async () => {
     const m = makeDeps(row());
     await createCheckout(USER, null, "month", "hosted", m.deps);
@@ -275,6 +296,12 @@ describe("createPortalUrl", () => {
     await expect(createPortalUrl(USER, m.deps)).rejects.toBeInstanceOf(BillingError);
     await expect(createPortalUrl(USER, m.deps)).rejects.toMatchObject({ code: "no_customer" });
     expect(m.portalCreate).not.toHaveBeenCalled();
+  });
+
+  it("throws no_customer when the saved customer does not exist in this Stripe account", async () => {
+    const m = makeDeps(row({ stripe_customer_id: "cus_other_account" }));
+    m.portalCreate.mockRejectedValueOnce({ code: "resource_missing" });
+    await expect(createPortalUrl(USER, m.deps)).rejects.toMatchObject({ code: "no_customer" });
   });
 
   it("creates a portal session for the customer", async () => {
