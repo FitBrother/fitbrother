@@ -62,7 +62,7 @@ Para exercer o direito, envie um e-mail para **pedro@fitbrother.app** com o ende
 
 ## 7. Outros reembolsos
 
-[DEFINIR: política para pedidos depois dos 7 dias, por exemplo se há reembolso proporcional ou não.]
+Depois dos 7 dias, não fazemos reembolso proporcional do período já pago. Ao cancelar, você mantém o acesso até o fim do período.
 
 Cobranças duplicadas ou indevidas são estornadas integralmente. Escreva para **pedro@fitbrother.app**.
 
@@ -72,7 +72,7 @@ Se uma cobrança falhar, a Stripe tenta de novo por alguns dias e você mantém 
 
 ## 9. Mudança de preço
 
-Se o preço mudar, avisaremos com pelo menos [PREENCHER: antecedência, em dias] antes da próxima renovação. Você pode cancelar antes dela sem custo.
+Se o preço mudar, avisaremos com pelo menos 30 dias antes da próxima renovação. Você pode cancelar antes dela sem custo.
 
 ## 10. Contato
 
