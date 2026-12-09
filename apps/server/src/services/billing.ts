@@ -96,6 +96,7 @@ export async function createCheckout(
   interval: BillingInterval,
   ui: CheckoutUi,
   deps: BillingDeps = defaultBillingDeps(),
+  wantsTrial = true,
 ): Promise<CheckoutResponse> {
   const row = await deps.store.getRow(userId);
   if (row?.plan === "pro") {
@@ -123,7 +124,7 @@ export async function createCheckout(
   }
 
   const trialDays = env.STRIPE_TRIAL_DAYS;
-  const eligibleForTrial = isTrialEligible(row);
+  const eligibleForTrial = wantsTrial && isTrialEligible(row);
 
   const common: Stripe.Checkout.SessionCreateParams = {
     mode: "subscription",

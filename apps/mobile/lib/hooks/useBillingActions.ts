@@ -53,13 +53,13 @@ export function useBillingActions() {
   );
 
   const startCheckout = useCallback(
-    async (interval: BillingInterval) => {
+    async (interval: BillingInterval, trial = true) => {
       if (embeddedCheckoutSupported(Platform.OS)) {
-        router.push(checkoutHref(interval) as never);
+        router.push(checkoutHref(interval, trial) as never);
         return;
       }
       await run(async () => {
-        const { url } = await createCheckout(interval);
+        const { url } = await createCheckout(interval, trial);
         await openUrl(url);
       });
     },

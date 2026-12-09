@@ -801,6 +801,7 @@ export type CheckoutUi = z.infer<typeof CheckoutUiSchema>;
 export const CreateCheckoutRequestSchema = z.object({
   interval: BillingIntervalSchema,
   ui: CheckoutUiSchema.default("hosted"),
+  trial: z.boolean().default(true),
 });
 export type CreateCheckoutRequest = z.infer<typeof CreateCheckoutRequestSchema>;
 

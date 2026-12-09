@@ -16,7 +16,7 @@ import { darkPalette as dark } from "@/lib/theme/palette";
 
 interface PlanChoiceProps {
   pending: boolean;
-  onSubscribe: (interval: BillingInterval) => void;
+  onSubscribe: (interval: BillingInterval, trial: boolean) => void;
   subtitle?: string;
   secondaryLabel?: string;
   onSecondary?: () => void;
@@ -172,10 +172,25 @@ export function PlanChoice({
         <PopButton
           label={ctaLabel}
           loading={pending}
-          onPress={() => onSubscribe(selected)}
+          onPress={() => onSubscribe(selected, true)}
           accessibilityLabel={`${ctaLabel} no plano ${selected === "year" ? "anual" : "mensal"}`}
         />
         <Text className="text-center font-sans text-xs text-neutral-500">{reassurance}</Text>
+        {trialEligible ? (
+          <Pressable
+            onPress={() => onSubscribe(selected, false)}
+            disabled={pending}
+            accessibilityRole="button"
+            accessibilityLabel={`Assinar agora sem teste no plano ${selected === "year" ? "anual" : "mensal"}`}
+            accessibilityState={{ disabled: pending }}
+            hitSlop={8}
+            className="min-h-[44px] items-center justify-center"
+          >
+            <Text className="font-sans-semibold text-sm text-neutral-700 underline">
+              Prefiro assinar agora, sem teste
+            </Text>
+          </Pressable>
+        ) : null}
         {legalUrls.subscriptionUrl ? (
           <Pressable
             onPress={() => void Linking.openURL(legalUrls.subscriptionUrl as string)}
