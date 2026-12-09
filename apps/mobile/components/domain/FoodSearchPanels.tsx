@@ -1,4 +1,7 @@
-import { Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Sparkles } from "lucide-react-native";
+import type { EstimateState } from "@/lib/hooks/useEstimateFood";
+import { colors } from "@/lib/colors";
 
 export const SEARCH_EXAMPLES = ["arroz", "frango", "pão", "banana"];
 
@@ -109,6 +112,104 @@ export function SearchErrorPanel({
         <TextAction label="Tentar de novo" onPress={onRetry} strong />
         <TextAction label={`Usar “${term}” sem o catálogo`} onPress={onUseTyped} />
       </View>
+    </View>
+  );
+}
+
+function AiStatusMessage({
+  title,
+  body,
+  children,
+}: {
+  title: string;
+  body?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <View className="items-center px-3 py-3">
+      <Text className="text-center font-sans-semibold text-sm text-neutral-800">{title}</Text>
+      {body ? (
+        <Text className="mt-1 text-center font-sans text-xs text-neutral-500">{body}</Text>
+      ) : null}
+      <View className="mt-2">{children}</View>
+    </View>
+  );
+}
+
+export function AiEstimatePanel({
+  term,
+  state,
+  onEstimate,
+  onUseTyped,
+}: {
+  term: string;
+  state: EstimateState;
+  onEstimate: () => void;
+  onUseTyped: () => void;
+}) {
+  const useTyped = <TextAction label={`Usar “${term}” mesmo assim`} onPress={onUseTyped} />;
+
+  return (
+    <View testID="ai-estimate-panel" className="mt-1 border-t border-neutral-200">
+      {state === "idle" ? (
+        <Pressable
+          onPress={onEstimate}
+          accessibilityRole="button"
+          accessibilityLabel={`Estimar “${term}” com IA`}
+          className="min-h-[44px] min-w-[44px] flex-row items-center gap-3 px-3 py-3 active:bg-neutral-50"
+        >
+          <Sparkles size={18} color={colors.neutral[700]} />
+          <View className="flex-1">
+            <Text className="font-sans-semibold text-sm text-neutral-800">
+              Não é nenhum destes?
+            </Text>
+            <Text className="mt-0.5 font-sans text-xs text-neutral-500">
+              {`Não está na nossa base oficial (TACO). Estimar “${term}” com IA`}
+            </Text>
+          </View>
+        </Pressable>
+      ) : null}
+
+      {state === "pending" ? (
+        <View
+          accessibilityRole="progressbar"
+          accessibilityLabel={`Estimando “${term}” com IA`}
+          className="min-h-[44px] flex-row items-center gap-3 px-3 py-3"
+        >
+          <ActivityIndicator size="small" color={colors.neutral[700]} />
+          <Text className="flex-1 font-sans-medium text-sm text-neutral-700">
+            {`Estimando “${term}” com IA…`}
+          </Text>
+        </View>
+      ) : null}
+
+      {state === "unrecognized" ? (
+        <AiStatusMessage
+          title={`Não reconheci “${term}” como alimento`}
+          body="Confira o nome e tente de novo, ou informe os macros você mesmo."
+        >
+          {useTyped}
+        </AiStatusMessage>
+      ) : null}
+
+      {state === "quota" ? (
+        <AiStatusMessage
+          title="Você atingiu o limite de estimativas com IA de hoje"
+          body="Você ainda pode usar o nome que escreveu e informar os macros depois."
+        >
+          {useTyped}
+        </AiStatusMessage>
+      ) : null}
+
+      {state === "error" ? (
+        <AiStatusMessage
+          title="Não foi possível estimar agora"
+          body="Confira sua conexão e tente de novo."
+        >
+          <TextAction label="Tentar de novo" onPress={onEstimate} strong />
+          {useTyped}
+        </AiStatusMessage>
+      ) : null}
     </View>
   );
 }

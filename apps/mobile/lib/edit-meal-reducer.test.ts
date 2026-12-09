@@ -79,4 +79,29 @@ describe("editMealReducer", () => {
     expect(next.items).toHaveLength(1);
     expect(next.dirty).toBe(true);
   });
+
+  test("select_estimate fills the item from the AI estimate and marks dirty", () => {
+    const added = editMealReducer(initial, { type: "add_item" });
+    const next = editMealReducer(added, {
+      type: "select_estimate",
+      index: 1,
+      estimate: {
+        name: "Pão de queijo",
+        serving_label: "unidade",
+        serving_grams: 30,
+        kcal_per_100g: 330,
+        protein_per_100g: 5,
+        carbs_per_100g: 34,
+        fat_per_100g: 19,
+      },
+    });
+    expect(next.dirty).toBe(true);
+    expect(next.items[1]).toMatchObject({
+      description: "Pão de queijo",
+      kcal: 99,
+      food_id: null,
+      aiEstimated: true,
+    });
+    expect(next.items[0]).toBe(saved);
+  });
 });

@@ -1,5 +1,5 @@
 import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from "react-native";
-import type { FoodSuggestion, Macros, Unit } from "@fitbrother/shared";
+import type { FoodEstimate, FoodSuggestion, Macros, Unit } from "@fitbrother/shared";
 import { shadows } from "@/lib/shadows";
 import type { ItemDraft } from "@/lib/meal-item-draft";
 import { ItemEditorBody } from "./ItemEditorBody";
@@ -10,6 +10,7 @@ type Props = {
   onClose: () => void;
   onRemove: () => void;
   onSelectSuggestion: (s: FoodSuggestion) => void;
+  onSelectEstimate?: (e: FoodEstimate) => void;
   onChangeDescription: (t: string) => void;
   onChangeQuantity: (q: number) => void;
   onChangeUnit: (u: Unit) => void;

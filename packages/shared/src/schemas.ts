@@ -314,6 +314,32 @@ export const FoodSearchResponseSchema = z.object({
 });
 export type FoodSearchResponse = z.infer<typeof FoodSearchResponseSchema>;
 
+export const FoodEstimateRequestSchema = z.object({
+  q: z.string().trim().min(2).max(60),
+  locale: z.string().default("pt-BR"),
+});
+export type FoodEstimateRequest = z.infer<typeof FoodEstimateRequestSchema>;
+
+export const FoodEstimateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(80),
+    serving_label: z.string().trim().min(1).max(40).nullable(),
+    serving_grams: z.number().positive().max(5000).nullable(),
+    kcal_per_100g: z.number().min(0).max(900),
+    protein_per_100g: z.number().min(0).max(100),
+    carbs_per_100g: z.number().min(0).max(100),
+    fat_per_100g: z.number().min(0).max(100),
+  })
+  .refine((f) => f.protein_per_100g + f.carbs_per_100g + f.fat_per_100g <= 100.5, {
+    message: "macros_exceed_100g",
+  });
+export type FoodEstimate = z.infer<typeof FoodEstimateSchema>;
+
+export const FoodEstimateResponseSchema = z.object({
+  estimate: FoodEstimateSchema.nullable(),
+});
+export type FoodEstimateResponse = z.infer<typeof FoodEstimateResponseSchema>;
+
 // meal_items columns are numeric(7,2).
 const MAX_ITEM_NUMERIC = 99999.99;
 

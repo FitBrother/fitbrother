@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { History } from "lucide-react-native";
-import type { FoodSuggestion } from "@fitbrother/shared";
+import type { FoodEstimate, FoodSuggestion } from "@fitbrother/shared";
+import { useEstimateFood } from "@/lib/hooks/useEstimateFood";
 import { useFoodSuggestions } from "@/lib/hooks/useFoodSuggestions";
 import { UNIT_LABEL } from "@/lib/unit-labels";
 import { colors } from "@/lib/colors";
 import { shadows } from "@/lib/shadows";
 import { FoodSuggestionsSkeleton } from "./FoodSuggestionsSkeleton";
 import {
+  AiEstimatePanel,
   NoResultPanel,
   SearchErrorPanel,
   SearchHint,
@@ -22,6 +24,7 @@ type Props = {
   value: string;
   onChangeText: (t: string) => void;
   onSelect: (s: FoodSuggestion) => void;
+  onSelectEstimate?: (e: FoodEstimate) => void;
   autoFocus?: boolean;
 };
 
@@ -59,25 +62,29 @@ function rowA11yLabel(s: FoodSuggestion, portion: string | null, kcal: number | 
     .join(", ");
 }
 
-export function FoodAutocomplete({ value, onChangeText, onSelect, autoFocus = false }: Props) {
+export function FoodAutocomplete({
+  value,
+  onChangeText,
+  onSelect,
+  onSelectEstimate,
+  autoFocus = false,
+}: Props) {
   const [focused, setFocused] = useState(autoFocus);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { data, isLoading, isError, isFetching, isPlaceholderData, isSettled, refetch } =
     useFoodSuggestions(value, focused);
+  const estimate = useEstimateFood();
   const suggestions = data ?? [];
   const term = value.trim();
   const isEmpty = term.length === 0;
   const isShort = term.length === 1;
   const canSearch = term.length >= 2;
   const failed = canSearch && isError && suggestions.length === 0;
-  const noResult =
-    canSearch &&
-    !isError &&
-    !isLoading &&
-    !isFetching &&
-    !isPlaceholderData &&
-    isSettled &&
-    suggestions.length === 0;
+  const searchDone =
+    canSearch && !isError && !isLoading && !isFetching && !isPlaceholderData && isSettled;
+  const noResult = searchDone && suggestions.length === 0;
+  const aiBusy = estimate.state !== "idle";
+  const showAiEstimate = !!onSelectEstimate && (searchDone || aiBusy);
 
   useEffect(
     () => () => {
@@ -105,10 +112,21 @@ export function FoodAutocomplete({ value, onChangeText, onSelect, autoFocus = fa
   const closePanel = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     setFocused(false);
+    estimate.reset();
   };
 
+  const runEstimate = async () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    const result = await estimate.run(term);
+    if (!result) return;
+    onSelectEstimate?.(result);
+    setFocused(false);
+  };
+
+  // Stays open while the AI answer is pending or showing a message, even if the input blurred.
   const showList =
-    focused && (isEmpty || isShort || isLoading || failed || noResult || suggestions.length > 0);
+    aiBusy ||
+    (focused && (isEmpty || isShort || isLoading || failed || noResult || suggestions.length > 0));
 
   const renderRow = (s: FoodSuggestion, i: number) => {
     const { portion, kcal } = rowMeta(s);
@@ -160,6 +178,7 @@ export function FoodAutocomplete({ value, onChangeText, onSelect, autoFocus = fa
         value={value}
         onChangeText={(t) => {
           setFocused(true);
+          estimate.reset();
           onChangeText(t);
         }}
         onFocus={handleFocus}
@@ -182,8 +201,16 @@ export function FoodAutocomplete({ value, onChangeText, onSelect, autoFocus = fa
           {failed ? (
             <SearchErrorPanel term={term} onRetry={() => void refetch()} onUseTyped={closePanel} />
           ) : null}
-          {noResult ? <NoResultPanel term={term} onUseTyped={closePanel} /> : null}
+          {noResult && !aiBusy ? <NoResultPanel term={term} onUseTyped={closePanel} /> : null}
           {!isLoading && !isShort ? suggestions.map(renderRow) : null}
+          {showAiEstimate ? (
+            <AiEstimatePanel
+              term={term}
+              state={estimate.state}
+              onEstimate={() => void runEstimate()}
+              onUseTyped={closePanel}
+            />
+          ) : null}
         </View>
       ) : null}
     </View>

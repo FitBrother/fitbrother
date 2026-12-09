@@ -1,6 +1,7 @@
 import { describe, expect, test } from "@jest/globals";
-import type { FoodSuggestion, MealResponse } from "@fitbrother/shared";
+import type { FoodEstimate, FoodSuggestion, MealResponse } from "@fitbrother/shared";
 import {
+  applyAiEstimate,
   applySuggestion,
   changeDescription,
   changeMacro,
@@ -339,5 +340,55 @@ describe("unitConverts", () => {
     const d = draftFromSavedItem(saved);
     expect(unitConverts(d)).toBe(true);
     expect(unitConverts({ ...d, unit: "g" })).toBe(false);
+  });
+});
+
+describe("applyAiEstimate", () => {
+  const estimate: FoodEstimate = {
+    name: "Pão de queijo",
+    serving_label: "unidade",
+    serving_grams: 30,
+    kcal_per_100g: 330,
+    protein_per_100g: 5,
+    carbs_per_100g: 34,
+    fat_per_100g: 19,
+  };
+
+  test("fills one serving, scales like the catalog and stays unlinked from foods", () => {
+    const d = applyAiEstimate({ ...blank, id: ITEM_ID }, estimate);
+    expect(d).toMatchObject({
+      id: ITEM_ID,
+      description: "Pão de queijo",
+      quantity: 1,
+      unit: "unit",
+      kcal: 99,
+      protein_g: 1.5,
+      carbs_g: 10.2,
+      fat_g: 5.7,
+      food_id: null,
+      adjusted: false,
+      aiEstimated: true,
+    });
+    expect(d.link.mode).toBe("food");
+    expect(changeQuantity(d, 3).kcal).toBe(297);
+  });
+
+  test("without a serving falls back to 100 g", () => {
+    const d = applyAiEstimate(blank, { ...estimate, serving_grams: null, serving_label: null });
+    expect(d).toMatchObject({ quantity: 100, unit: "g", kcal: 330 });
+  });
+
+  test("saves with null food_id so it never points at the catalog", () => {
+    expect(toPatchItem(applyAiEstimate(blank, estimate)).food_id).toBeNull();
+  });
+
+  test("editing the description drops the AI mark and the link", () => {
+    const d = changeDescription(applyAiEstimate(blank, estimate), "Outro");
+    expect(d.aiEstimated).toBe(false);
+    expect(d.link).toEqual({ mode: "none" });
+  });
+
+  test("picking a catalog food afterwards clears the AI mark", () => {
+    expect(applySuggestion(applyAiEstimate(blank, estimate), rice(25)).aiEstimated).toBe(false);
   });
 });

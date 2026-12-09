@@ -32,6 +32,7 @@ export function ConfirmItemView({
           onSelectSuggestion={(suggestion) =>
             c.dispatch({ type: "select_suggestion", index, suggestion })
           }
+          onSelectEstimate={(estimate) => c.dispatch({ type: "select_estimate", index, estimate })}
           onChangeDescription={(description) =>
             c.dispatch({ type: "change_description", index, description })
           }

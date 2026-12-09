@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { FoodPer100g } from "@fitbrother/shared";
 
+jest.mock("@/lib/hooks/useEstimateFood", () => ({
+  useEstimateFood: () => ({ state: "idle", run: jest.fn(), reset: jest.fn() }),
+}));
 jest.mock("@/lib/hooks/useFoodSuggestions", () => ({
   useFoodSuggestions: jest.fn(),
 }));

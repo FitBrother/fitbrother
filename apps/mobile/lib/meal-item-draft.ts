@@ -1,6 +1,7 @@
 import {
   macrosForQuantity,
   scaleMacros,
+  type FoodEstimate,
   type FoodPer100g,
   type FoodSuggestion,
   type Macros,
@@ -26,6 +27,7 @@ export type ItemDraft = {
   food_id: string | null;
   link: ItemLink;
   adjusted: boolean;
+  aiEstimated?: boolean;
 };
 
 type PatchItem = NonNullable<PatchMealRequest["items"]>[number];
@@ -63,7 +65,7 @@ function lastUse(s: FoodSuggestion): Macros {
 }
 
 export function applySuggestion(draft: ItemDraft, s: FoodSuggestion): ItemDraft {
-  const base = { id: draft.id, description: s.name, adjusted: false };
+  const base = { id: draft.id, description: s.name, adjusted: false, aiEstimated: false };
   const food = foodOf(s);
 
   if (food) {
@@ -94,6 +96,35 @@ export function applySuggestion(draft: ItemDraft, s: FoodSuggestion): ItemDraft 
   };
 }
 
+export function applyAiEstimate(draft: ItemDraft, e: FoodEstimate): ItemDraft {
+  const food: FoodPer100g = {
+    kcal_per_100g: e.kcal_per_100g,
+    protein_per_100g: e.protein_per_100g,
+    carbs_per_100g: e.carbs_per_100g,
+    fat_per_100g: e.fat_per_100g,
+    serving_grams: e.serving_grams,
+  };
+  const quantity = food.serving_grams ? 1 : 100;
+  const unit: Unit = food.serving_grams ? "unit" : "g";
+  const macros = macrosForQuantity(food, quantity, unit) ?? {
+    kcal: 0,
+    protein_g: 0,
+    carbs_g: 0,
+    fat_g: 0,
+  };
+  return {
+    id: draft.id,
+    description: e.name,
+    quantity,
+    unit,
+    ...macros,
+    food_id: null,
+    link: { mode: "food", food },
+    adjusted: false,
+    aiEstimated: true,
+  };
+}
+
 export function changeQuantity(draft: ItemDraft, quantity: number): ItemDraft {
   const { link } = draft;
   if (!draft.adjusted && link.mode === "food") {
@@ -120,7 +151,7 @@ export function changeMacro(draft: ItemDraft, patch: Partial<Macros>): ItemDraft
 }
 
 export function changeDescription(draft: ItemDraft, description: string): ItemDraft {
-  return { ...draft, description, food_id: null, link: { mode: "none" } };
+  return { ...draft, description, food_id: null, link: { mode: "none" }, aiEstimated: false };
 }
 
 export function resetToCatalog(draft: ItemDraft): ItemDraft {
