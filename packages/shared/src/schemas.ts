@@ -399,7 +399,7 @@ export const OnboardingPayloadSchema = z.object({
     privacy: z.literal(true),
     ai_processing: z.literal(true),
     health_data: z.literal(true),
-    policy_version: z.string().default("v1.0"),
+    policy_version: z.string().default("v1.1"),
   }),
   target_weight_kg: z.number().positive().max(500).optional(),
   rate_kg_per_week: z.number().positive().max(2).optional(),
@@ -481,7 +481,7 @@ export type AccountSettingsResponse = z.infer<typeof AccountSettingsResponseSche
 export const PostAccountConsentRequestSchema = z.object({
   scope: ConsentScopeSchema,
   granted: z.boolean(),
-  policy_version: z.string().default("v1.0"),
+  policy_version: z.string().default("v1.1"),
 });
 export type PostAccountConsentRequest = z.infer<typeof PostAccountConsentRequestSchema>;
 

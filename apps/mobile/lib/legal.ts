@@ -12,6 +12,7 @@ import Constants from "expo-constants";
 export type LegalUrls = {
   termsUrl?: string;
   privacyUrl?: string;
+  subscriptionUrl?: string;
   deletionUrl?: string;
   healthUrl?: string;
   cookiesUrl?: string;
