@@ -12,21 +12,41 @@ describe("PlanChoice", () => {
     expect(getByLabelText(/Plano anual/).props.accessibilityState).toMatchObject({ checked: true });
   });
 
-  test("tocar em mensal e no CTA chama onSubscribe('month')", () => {
+  test("'Assinar agora' é o CTA principal e assina o anual sem trial por padrão", () => {
+    const onSubscribe = jest.fn();
+    const { getByText } = render(<PlanChoice pending={false} onSubscribe={onSubscribe} />);
+    fireEvent.press(getByText("Assinar agora"));
+    expect(onSubscribe).toHaveBeenCalledWith("year", false);
+  });
+
+  test("mensal selecionado: assinar agora e testar usam o plano mensal", () => {
     const onSubscribe = jest.fn();
     const { getByLabelText, getByText } = render(
       <PlanChoice pending={false} onSubscribe={onSubscribe} />,
     );
     fireEvent.press(getByLabelText(/Plano mensal/));
-    fireEvent.press(getByText("Começar 7 dias grátis"));
-    expect(onSubscribe).toHaveBeenCalledWith("month", true);
+    fireEvent.press(getByText("Assinar agora"));
+    expect(onSubscribe).toHaveBeenLastCalledWith("month", false);
+    fireEvent.press(getByText("Testar 7 dias grátis"));
+    expect(onSubscribe).toHaveBeenLastCalledWith("month", true);
   });
 
-  test("CTA sem trocar de plano assina o anual", () => {
+  test("o botão de teste assina o plano escolhido com trial", () => {
     const onSubscribe = jest.fn();
     const { getByText } = render(<PlanChoice pending={false} onSubscribe={onSubscribe} />);
-    fireEvent.press(getByText("Começar 7 dias grátis"));
+    fireEvent.press(getByText("Testar 7 dias grátis"));
     expect(onSubscribe).toHaveBeenCalledWith("year", true);
+  });
+
+  test("cada botão diz quando cobra, com o valor do plano escolhido", () => {
+    const { getByText, getByLabelText } = render(
+      <PlanChoice pending={false} onSubscribe={() => {}} />,
+    );
+    expect(getByText("Cobrado hoje: R$ 200")).toBeTruthy();
+    expect(getByText(/^Primeira cobrança em \d{1,2} [a-z]{3}: R\$ 200$/)).toBeTruthy();
+    fireEvent.press(getByLabelText(/Plano mensal/));
+    expect(getByText("Cobrado hoje: R$ 30")).toBeTruthy();
+    expect(getByText(/^Primeira cobrança em \d{1,2} [a-z]{3}: R\$ 30$/)).toBeTruthy();
   });
 
   test("sem secondaryLabel não renderiza botão secundário", () => {
@@ -45,14 +65,15 @@ describe("PlanChoice", () => {
     expect(getByText("Sair da conta")).toBeTruthy();
   });
 
-  test("sem direito a trial o CTA vira 'Assinar agora' e não promete dias grátis", () => {
+  test("sem direito a trial só existe 'Assinar agora' e não promete dias grátis", () => {
     const onSubscribe = jest.fn();
     const { getByText, queryByText } = render(
       <PlanChoice pending={false} onSubscribe={onSubscribe} trialEligible={false} />,
     );
     expect(queryByText(/grátis/)).toBeNull();
+    expect(queryByText(/Primeira cobrança/)).toBeNull();
     fireEvent.press(getByText("Assinar agora"));
-    expect(onSubscribe).toHaveBeenCalledWith("year", true);
+    expect(onSubscribe).toHaveBeenCalledWith("year", false);
   });
 
   test("com trial avisa que é 1 por cartão e não promete 'nada é cobrado hoje'", () => {
@@ -84,38 +105,19 @@ describe("PlanChoice", () => {
     expect(getByText("Bora começar, Ana!")).toBeTruthy();
   });
 
-  test("CTA fica ocupado e não assina de novo enquanto o checkout abre", () => {
+  test("CTA principal fica ocupado e não assina de novo enquanto o checkout abre", () => {
     const onSubscribe = jest.fn();
     const { getByRole } = render(<PlanChoice pending onSubscribe={onSubscribe} />);
-    const cta = getByRole("button", { name: /Começar 7 dias grátis no plano anual/ });
+    const cta = getByRole("button", { name: /Assinar agora no plano anual/ });
     expect(cta.props.accessibilityState).toMatchObject({ busy: true, disabled: true });
     fireEvent.press(cta);
     expect(onSubscribe).not.toHaveBeenCalled();
   });
 
-  test("'assinar agora, sem teste' assina o plano escolhido sem trial", () => {
-    const onSubscribe = jest.fn();
-    const { getByLabelText, getByText } = render(
-      <PlanChoice pending={false} onSubscribe={onSubscribe} />,
-    );
-    fireEvent.press(getByText("Prefiro assinar agora, sem teste"));
-    expect(onSubscribe).toHaveBeenLastCalledWith("year", false);
-    fireEvent.press(getByLabelText(/Plano mensal/));
-    fireEvent.press(getByText("Prefiro assinar agora, sem teste"));
-    expect(onSubscribe).toHaveBeenLastCalledWith("month", false);
-  });
-
-  test("a opção sem teste some quando o usuário já não tem direito a trial", () => {
-    const { queryByText } = render(
-      <PlanChoice pending={false} onSubscribe={() => {}} trialEligible={false} />,
-    );
-    expect(queryByText("Prefiro assinar agora, sem teste")).toBeNull();
-  });
-
-  test("a opção sem teste fica bloqueada enquanto o checkout abre", () => {
+  test("o botão de teste fica bloqueado enquanto o checkout abre", () => {
     const onSubscribe = jest.fn();
     const { getByText } = render(<PlanChoice pending onSubscribe={onSubscribe} />);
-    fireEvent.press(getByText("Prefiro assinar agora, sem teste"));
+    fireEvent.press(getByText("Testar 7 dias grátis"));
     expect(onSubscribe).not.toHaveBeenCalled();
   });
 });
