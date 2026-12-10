@@ -135,6 +135,7 @@ export async function createCheckout(
     allow_promotion_codes: false,
     payment_method_collection: "always",
     branding_settings: CHECKOUT_BRANDING,
+    locale: "pt-BR",
     submit_type: "auto",
     customer: customerId,
     client_reference_id: userId,

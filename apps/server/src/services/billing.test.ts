@@ -193,6 +193,12 @@ describe("createCheckout", () => {
     expect(p.customer_email).toBeUndefined();
   });
 
+  it("forces the checkout language to pt-BR", async () => {
+    const m = makeDeps(row());
+    await createCheckout(USER, null, "month", "hosted", m.deps);
+    expect(m.sessionsCreate.mock.calls[0]![0]).toMatchObject({ locale: "pt-BR" });
+  });
+
   it("brands both the hosted and the embedded checkout", async () => {
     const hosted = makeDeps(row());
     await createCheckout(USER, null, "month", "hosted", hosted.deps);
