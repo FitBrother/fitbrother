@@ -10,6 +10,7 @@ import { Sentry } from "../lib/sentry.js";
 import { stripeClient } from "../lib/stripe.js";
 import { supabaseService } from "../lib/supabase.js";
 import { BillingError } from "./billing-status.js";
+import { CHECKOUT_BRANDING } from "./checkout-branding.js";
 
 export type BillingRow = {
   plan: "free" | "pro";
@@ -133,6 +134,8 @@ export async function createCheckout(
     automatic_tax: { enabled: false },
     allow_promotion_codes: false,
     payment_method_collection: "always",
+    branding_settings: CHECKOUT_BRANDING,
+    locale: "pt-BR",
     submit_type: "auto",
     customer: customerId,
     client_reference_id: userId,
