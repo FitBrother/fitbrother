@@ -2,7 +2,12 @@ import { CreateCheckoutRequestSchema } from "@fitbrother/shared";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { activeAccountRequired, authTokenRequired } from "../lib/auth.js";
 import { BillingError } from "../services/billing-status.js";
-import { createCheckout, createPortalUrl, getSubscription } from "../services/billing.js";
+import {
+  createCheckout,
+  createPortalUrl,
+  defaultBillingDeps,
+  getSubscription,
+} from "../services/billing.js";
 
 const STATUS_BY_CODE = {
   already_subscribed: 409,
@@ -26,8 +31,17 @@ export async function billingRoutes(app: FastifyInstance) {
       return reply.code(400).send({ error: "invalid_payload", issues: parsed.error.issues });
     }
     try {
-      const { interval, ui } = parsed.data;
-      return reply.send(await createCheckout(req.user!.id, req.user!.email, interval, ui));
+      const { interval, ui, trial } = parsed.data;
+      return reply.send(
+        await createCheckout(
+          req.user!.id,
+          req.user!.email,
+          interval,
+          ui,
+          defaultBillingDeps(),
+          trial,
+        ),
+      );
     } catch (err) {
       return handleBillingError(reply, err);
     }

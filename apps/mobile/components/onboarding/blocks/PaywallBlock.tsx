@@ -34,7 +34,7 @@ export function PaywallBlock({ onNext }: OnboardingBlockProps) {
     <PaywallFrame>
       <PlanChoice
         pending={pending}
-        onSubscribe={(interval) => void startCheckout(interval)}
+        onSubscribe={(interval, trial) => void startCheckout(interval, trial)}
         subtitle="Experimente tudo por 7 dias grátis e cancele quando quiser."
         trialEligible={subscription.data?.trial_eligible ?? true}
         firstName={firstName}

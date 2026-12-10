@@ -9,7 +9,7 @@ import { Button } from "@/components/Button";
 import { CheckoutSkeleton } from "@/components/domain/CheckoutSkeleton";
 import { createEmbeddedCheckout } from "@/lib/api/billing";
 import { colors } from "@/lib/colors";
-import { checkoutErrorMessage, parseInterval } from "@/lib/checkout-state";
+import { checkoutErrorMessage, parseInterval, parseTrial } from "@/lib/checkout-state";
 
 const publishableKey = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
@@ -19,11 +19,11 @@ type State =
   | { status: "ready"; clientSecret: string }
   | { status: "error"; message: string };
 
-async function loadCheckout(interval: "month" | "year"): Promise<string> {
+async function loadCheckout(interval: "month" | "year", trial: boolean): Promise<string> {
   if (!stripePromise) throw new Error("billing_not_configured");
   const [stripe, clientSecret] = await Promise.all([
     stripePromise,
-    createEmbeddedCheckout(interval),
+    createEmbeddedCheckout(interval, trial),
   ]);
   if (!stripe) throw new Error("stripe_js_unavailable");
   return clientSecret;
@@ -31,15 +31,20 @@ async function loadCheckout(interval: "month" | "year"): Promise<string> {
 
 export default function Checkout() {
   const router = useRouter();
-  const { interval: rawInterval } = useLocalSearchParams<{ interval?: string }>();
+  const { interval: rawInterval, trial: rawTrial } = useLocalSearchParams<{
+    interval?: string;
+    trial?: string;
+  }>();
   const interval = parseInterval(rawInterval);
+  const trial = parseTrial(rawTrial);
   const [state, setState] = useState<State>({ status: "loading" });
-  const request = useRef<{ interval: string; promise: Promise<string> } | null>(null);
+  const request = useRef<{ key: string; promise: Promise<string> } | null>(null);
 
   useEffect(() => {
     if (!interval) return;
-    if (request.current?.interval !== interval) {
-      request.current = { interval, promise: loadCheckout(interval) };
+    const key = `${interval}:${trial}`;
+    if (request.current?.key !== key) {
+      request.current = { key, promise: loadCheckout(interval, trial) };
     }
     let active = true;
     request.current.promise.then(
@@ -54,7 +59,7 @@ export default function Checkout() {
     return () => {
       active = false;
     };
-  }, [interval]);
+  }, [interval, trial]);
 
   const options = useMemo(
     () => (state.status === "ready" ? { fetchClientSecret: async () => state.clientSecret } : null),
