@@ -6,6 +6,7 @@ import {
   PLAN_PRICES,
   TRIAL_DAYS,
   annualSavingsPercent,
+  firstChargeLabel,
   withName,
   type BillingInterval,
 } from "@fitbrother/shared";
@@ -89,13 +90,41 @@ function PlanCard({ interval, selected, onPress }: PlanCardProps) {
 
 interface PopButtonProps {
   label: string;
+  detail: string;
   loading: boolean;
   onPress: () => void;
   accessibilityLabel: string;
 }
 
+interface TrialButtonProps {
+  label: string;
+  detail: string;
+  disabled: boolean;
+  onPress: () => void;
+  accessibilityLabel: string;
+}
+
+/** Outlined, so the trial stays visible without competing with the primary CTA. */
+function TrialButton({ label, detail, disabled, onPress, accessibilityLabel }: TrialButtonProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled }}
+      className="min-h-[52px] items-center justify-center rounded-full border-2 border-neutral-300 px-4 py-1.5"
+    >
+      <Text className="font-sans-semibold text-base text-neutral-900">{label}</Text>
+      <Text style={NUM} className="font-sans text-xs text-neutral-500">
+        {detail}
+      </Text>
+    </Pressable>
+  );
+}
+
 /** CTA that sits on a darker lip and sinks into it when pressed. */
-function PopButton({ label, loading, onPress, accessibilityLabel }: PopButtonProps) {
+function PopButton({ label, detail, loading, onPress, accessibilityLabel }: PopButtonProps) {
   return (
     <View className="rounded-full bg-primary-700">
       <Pressable
@@ -105,12 +134,17 @@ function PopButton({ label, loading, onPress, accessibilityLabel }: PopButtonPro
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ disabled: loading, busy: loading }}
         style={({ pressed }) => ({ transform: [{ translateY: pressed || loading ? 0 : -5 }] })}
-        className="min-h-[60px] flex-row items-center justify-center rounded-full bg-primary-400 px-6"
+        className="min-h-[60px] items-center justify-center rounded-full bg-primary-400 px-6 py-2"
       >
         {loading ? (
           <ActivityIndicator color={dark.black} />
         ) : (
-          <Text className="font-display-bold text-lg text-ink">{label}</Text>
+          <>
+            <Text className="font-display-bold text-lg text-ink">{label}</Text>
+            <Text style={NUM} className="font-sans-semibold text-xs text-ink">
+              {detail}
+            </Text>
+          </>
         )}
       </Pressable>
     </View>
@@ -130,9 +164,10 @@ export function PlanChoice({
   // Anual pré-selecionado: é o plano que o paywall quer vender, e o desconto
   // só aparece como argumento se ele for o ponto de partida.
   const [selected, setSelected] = useState<BillingInterval>("year");
-  const ctaLabel = trialEligible ? `Começar ${TRIAL_DAYS} dias grátis` : "Assinar agora";
+  const total = brl(PLAN_PRICES[selected].totalBRL);
+  const planWord = selected === "year" ? "anual" : "mensal";
   const reassurance = trialEligible
-    ? `${TRIAL_DAYS} dias grátis · 1 teste grátis por cartão · cancele quando quiser`
+    ? "1 teste grátis por cartão · cancele quando quiser"
     : "Cancele quando quiser, direto pelo seu perfil";
 
   return (
@@ -170,27 +205,22 @@ export function PlanChoice({
 
       <View className="gap-3">
         <PopButton
-          label={ctaLabel}
+          label="Assinar agora"
+          detail={`Cobrado hoje: ${total}`}
           loading={pending}
-          onPress={() => onSubscribe(selected, true)}
-          accessibilityLabel={`${ctaLabel} no plano ${selected === "year" ? "anual" : "mensal"}`}
+          onPress={() => onSubscribe(selected, false)}
+          accessibilityLabel={`Assinar agora no plano ${planWord}, cobrado hoje ${total}`}
         />
-        <Text className="text-center font-sans text-xs text-neutral-500">{reassurance}</Text>
         {trialEligible ? (
-          <Pressable
-            onPress={() => onSubscribe(selected, false)}
+          <TrialButton
+            label={`Testar ${TRIAL_DAYS} dias grátis`}
+            detail={`Primeira cobrança em ${firstChargeLabel()}: ${total}`}
             disabled={pending}
-            accessibilityRole="button"
-            accessibilityLabel={`Assinar agora sem teste no plano ${selected === "year" ? "anual" : "mensal"}`}
-            accessibilityState={{ disabled: pending }}
-            hitSlop={8}
-            className="min-h-[44px] items-center justify-center"
-          >
-            <Text className="font-sans-semibold text-sm text-neutral-700 underline">
-              Prefiro assinar agora, sem teste
-            </Text>
-          </Pressable>
+            onPress={() => onSubscribe(selected, true)}
+            accessibilityLabel={`Testar ${TRIAL_DAYS} dias grátis no plano ${planWord}, primeira cobrança em ${firstChargeLabel()}`}
+          />
         ) : null}
+        <Text className="text-center font-sans text-xs text-neutral-500">{reassurance}</Text>
         {legalUrls.subscriptionUrl ? (
           <Pressable
             onPress={() => void Linking.openURL(legalUrls.subscriptionUrl as string)}
