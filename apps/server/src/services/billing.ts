@@ -10,7 +10,7 @@ import { Sentry } from "../lib/sentry.js";
 import { stripeClient } from "../lib/stripe.js";
 import { supabaseService } from "../lib/supabase.js";
 import { BillingError } from "./billing-status.js";
-import { CHECKOUT_BRANDING } from "./checkout-branding.js";
+import { checkoutBranding } from "./checkout-branding.js";
 
 export type BillingRow = {
   plan: "free" | "pro";
@@ -134,7 +134,6 @@ export async function createCheckout(
     automatic_tax: { enabled: false },
     allow_promotion_codes: false,
     payment_method_collection: "always",
-    branding_settings: CHECKOUT_BRANDING,
     locale: "pt-BR",
     submit_type: "auto",
     customer: customerId,
@@ -151,6 +150,7 @@ export async function createCheckout(
     const session = await deps.stripe.checkout.sessions.create({
       ...common,
       ui_mode: "embedded_page",
+      branding_settings: checkoutBranding("embedded"),
       integration_identifier: "embedded_web_app_0001",
       origin_context: "web",
       return_url: `${env.APP_URL}/billing-return?session_id={CHECKOUT_SESSION_ID}`,
@@ -163,6 +163,7 @@ export async function createCheckout(
   const session = await deps.stripe.checkout.sessions.create({
     ...common,
     ui_mode: "hosted_page",
+    branding_settings: checkoutBranding("hosted"),
     integration_identifier: "hosted_mobile_app_0001",
     origin_context: "mobile_app",
     success_url: `${env.APP_URL}/billing-return?status=success`,

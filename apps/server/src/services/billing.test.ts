@@ -199,22 +199,30 @@ describe("createCheckout", () => {
     expect(m.sessionsCreate.mock.calls[0]![0]).toMatchObject({ locale: "pt-BR" });
   });
 
-  it("brands both the hosted and the embedded checkout", async () => {
-    const hosted = makeDeps(row());
-    await createCheckout(USER, null, "month", "hosted", hosted.deps);
-    const embedded = makeDeps(row());
-    embedded.sessionsCreate.mockResolvedValueOnce({ client_secret: "cs_test_1" } as never);
-    await createCheckout(USER, null, "month", "embedded", embedded.deps);
-    for (const m of [hosted, embedded]) {
-      expect(m.sessionsCreate.mock.calls[0]![0]).toMatchObject({
-        branding_settings: {
-          display_name: "FitBrother",
-          button_color: "#06D59F",
-          border_style: "pill",
-          icon: { type: "url", url: "https://www.fitbrother.app/brand/app_icon.png" },
-        },
-      });
-    }
+  it("brands the hosted checkout with the app icon", async () => {
+    const m = makeDeps(row());
+    await createCheckout(USER, null, "month", "hosted", m.deps);
+    expect(m.sessionsCreate.mock.calls[0]![0]).toMatchObject({
+      branding_settings: {
+        display_name: "FitBrother",
+        button_color: "#06D59F",
+        border_style: "pill",
+        icon: { type: "url", url: "https://www.fitbrother.app/brand/app_icon.png" },
+      },
+    });
+  });
+
+  it("brands the embedded checkout without an icon, which Stripe rejects there", async () => {
+    const m = makeDeps(row());
+    m.sessionsCreate.mockResolvedValueOnce({ client_secret: "cs_test_1" } as never);
+    await createCheckout(USER, null, "month", "embedded", m.deps);
+    const branding = (m.sessionsCreate.mock.calls[0]![0] as { branding_settings: object })
+      .branding_settings;
+    expect(branding).toEqual({
+      display_name: "FitBrother",
+      button_color: "#06D59F",
+      border_style: "pill",
+    });
   });
 
   it("skips the trial when the user opts out of it", async () => {
