@@ -410,14 +410,14 @@ O walkthrough acima coleta tudo num scratch enquanto você cria as contas. No re
 
 ```
 fitbrother/
-├── .env                       ← Dev tooling (Trello MCP, Sentry CLI). Carregado por direnv (.envrc).
+├── .env                       ← Dev tooling (Sentry CLI). Carregado por direnv (.envrc).
 ├── apps/server/.env           ← Server Fastify: Supabase, WhatsApp, IA, caps, Sentry DSN.
 └── apps/mobile/.env.local      ← Mobile Expo: EXPO_PUBLIC_* (anon key, API base, Sentry DSN), EAS_PROJECT_ID.
 ```
 
 | Arquivo | Carregado por | Contém |
 |---|---|---|
-| `/.env` | `direnv` (via `.envrc`) | `TRELLO_*`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` — só tooling, nenhum segredo de runtime da app. |
+| `/.env` | `direnv` (via `.envrc`) | `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` — só tooling, nenhum segredo de runtime da app. |
 | `apps/server/.env` | Node `--env-file` + `envalid` (`src/lib/env.ts`) | `SUPABASE_*` (inclui `SERVICE_ROLE`), `WHATSAPP_*`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `LLM_*`, `AI_CAP_*`, `SENTRY_DSN`. |
 | `apps/mobile/.env.local` | Expo CLI (bundling) | `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SENTRY_DSN`, `EAS_PROJECT_ID`. |
 
